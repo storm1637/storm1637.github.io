@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10180f">
+  <title>Actualiteitsmonitor</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a100b;
+      --panel: #111b12;
+      --panel-2: #172318;
+      --line: #40563a;
+      --line-bright: #78965a;
+      --green: #b6d88a;
+      --green-bright: #d3f4a1;
+      --green-dim: #79945e;
+      --amber: #e8bd62;
+      --red: #ff6b5d;
+      --muted: #9aa98a;
+      --text: #d8e6c6;
+      --font: "Consolas", "Lucida Console", "Courier New", monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body {
+      overflow: hidden;
+      padding: 10px 12px 8px;
+      background-color: var(--bg);
+      background-image: linear-gradient(rgba(141,185,92,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(141,185,92,.025) 1px, transparent 1px);
+      background-size: 4px 4px, 4px 4px;
+      color: var(--text);
+      font-family: var(--font);
+      text-shadow: 0 0 5px rgba(153, 213, 106, .12);
+    }
+    a { color: var(--green); }
+    a:hover { color: var(--green-bright); }
+    button { font: inherit; }
+    .app { width: min(100%, 2200px); height: 100%; min-height: 0; margin: 0 auto; display: flex; flex-direction: column; }
+    .topbar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 49px; padding: 2px 3px 8px; border-bottom: 1px solid var(--line-bright); margin-bottom: 8px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    h1 { margin: 2px 0 0; color: var(--green-bright); font-size: clamp(1rem, 1.55vw, 1.5rem); letter-spacing: .08em; line-height: 1.12; }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .clock-block { text-align: right; white-space: nowrap; }
+    #clock { color: var(--green-bright); font-size: .98rem; font-weight: 800; letter-spacing: .08em; }
+    #updated { color: var(--muted); font-size: .62rem; margin-top: 2px; }
+    .btn { border: 1px solid var(--line-bright); color: var(--green-bright); background: #192719; padding: 7px 11px; cursor: pointer; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; box-shadow: inset 0 0 8px rgba(160,205,106,.08); }
+    .btn:hover { background: #263b25; }
+    .btn:disabled { opacity: .5; cursor: wait; }
+
+    .market-strip { flex: 0 0 auto; display: grid; grid-template-columns: minmax(155px, .68fr) minmax(135px, .55fr) minmax(235px, 1fr) minmax(225px, .95fr) minmax(290px, 1.22fr); gap: 8px; margin-bottom: 8px; }
+    .panel { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: linear-gradient(145deg, rgba(25,39,25,.98), rgba(13,22,14,.98)); border: 1px solid var(--line); box-shadow: inset 0 0 18px rgba(139,190,92,.045), 0 0 8px rgba(0,0,0,.2); }
+    .panel::before { content: ""; position: absolute; top: 0; left: 0; width: 25px; height: 2px; background: var(--green-bright); opacity: .7; }
+    .market-card { padding: 6px 8px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; min-width: 0; }
+    .panel-head h2, .module-head h2 { margin: 0; color: var(--green-bright); font-size: .68rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+    .source-link { color: var(--muted); font-size: .57rem; white-space: nowrap; text-decoration: none; }
+    .defcon-main { display: flex; gap: 9px; align-items: baseline; min-width: 0; }
+    #defcon-value { color: var(--amber); font-size: 1.26rem; font-weight: 900; white-space: nowrap; }
+    #defcon-label { color: var(--text); font-size: .72rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .market-note { margin-top: 3px; color: var(--muted); font-size: .52rem; line-height: 1.2; }
+    #btc-eur { color: var(--green-bright); font-size: 1.18rem; font-weight: 900; line-height: 1.1; }
+    #btc-usd { color: var(--muted); font-size: .62rem; margin-top: 3px; }
+    .stocks-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 4px 8px; }
+    .europe-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4px 7px; }
+    .europe-grid .stock-symbol { font-size: .55rem; }
+    .europe-grid .stock-price { font-size: .55rem; }
+    .stock-quote { display: flex; justify-content: space-between; align-items: baseline; min-width: 0; gap: 4px; }
+    .stock-symbol { color: var(--green); font-size: .62rem; font-weight: 800; }
+    .stock-price { color: var(--text); font-size: .61rem; white-space: nowrap; }
+    .macro-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 4px 7px; }
+    .macro-quote { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+    .macro-symbol { color: var(--green); font-size: .51rem; font-weight: 900; white-space: nowrap; }
+    .macro-price { color: var(--text); font-size: .57rem; white-space: nowrap; }
+    .macro-change { font-size: .49rem; white-space: nowrap; }
+    .positive { color: var(--green-bright); } .negative { color: var(--red); }
+
+
+    .main-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(430px, 1fr); gap: 9px; flex: 1 1 auto; min-height: 0; }
+    .module { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .module-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 0 0 auto; padding: 4px 2px 6px; }
+    .module-head h2 { font-size: .72rem; letter-spacing: .17em; }
+    .module-tag { color: var(--muted); font-size: .56rem; white-space: nowrap; }
+    .news-grid { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--line); }
+    .feed-card { display: grid; grid-template-columns: minmax(132px, 168px) minmax(0,1fr); flex: 1 1 0; min-width: 0; min-height: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: linear-gradient(90deg, rgba(33,50,31,.58), rgba(13,22,14,.32)); box-shadow: none; }
+    .monitor-card { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .feed-card .card-head { min-height: 0; padding: 4px 8px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; border: 0; border-right: 1px solid var(--line); background: rgba(91,124,64,.08); }
+    .feed-card .card-head h3 { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+    .feed-card .source-status { font-size: .5rem; }
+    .feed-card .items { display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+    .feed-card .items li { display: flex; flex: 1 1 0; align-items: center; gap: 10px; min-height: 0; padding: 2px 9px; overflow: hidden; }
+    .feed-card .items li:last-child { border-bottom: 0; }
+    .feed-card .items a, .feed-card .items .plain-title { flex: 1 1 auto; min-width: 0; display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .68rem; line-height: 1.2; }
+    .feed-card .published-time { flex: 0 0 auto; justify-content: flex-end; max-width: 185px; margin-top: 0; font-size: .5rem; }
+    .card-head { min-height: 29px; padding: 5px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; border-bottom: 1px solid var(--line); background: rgba(91,124,64,.1); }
+    .card-head h3 { margin: 0; color: var(--green-bright); font-size: .69rem; letter-spacing: .04em; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .source-status { color: var(--muted); font-size: .53rem; white-space: nowrap; }
+    .items { list-style: none; padding: 0; margin: 0; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+    .items li { min-width: 0; padding: 5px 8px 4px; border-bottom: 1px solid rgba(89,119,72,.25); }
+    .items li:last-child { border-bottom: 0; }
+    .items a, .items .plain-title { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-size: .67rem; line-height: 1.18; text-decoration: none; }
+    .items a:hover { color: var(--green-bright); text-decoration: underline; }
+    .published-time { display: flex; align-items: center; gap: 6px; margin-top: 3px; color: var(--muted); font-size: .53rem; line-height: 1.05; white-space: nowrap; }
+    .new-pill { display: inline-block; flex: 0 0 auto; padding: 1px 4px; border: 1px solid #729b46; color: #d9ff9f; background: rgba(80,124,36,.26); font-weight: 900; letter-spacing: .05em; text-shadow: 0 0 6px rgba(190,255,124,.35); }
+    .urgent-pill { border-color: #b84d3e; color: #ffd1c9; background: rgba(156,44,34,.22); }
+    .empty { color: var(--muted); font-size: .61rem; line-height: 1.35; padding: 9px 8px !important; }
+
+    .monitor-grid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-template-rows: repeat(4, minmax(0,1fr)); gap: 6px; }
+    .monitor-card .items li { padding: 3px 7px 2px; }
+    .monitor-card .items a, .monitor-card .items .plain-title { font-size: .59rem; }
+    .monitor-card .published-time { font-size: .48rem; }
+    .watch-pill { display: inline-block; flex: 0 0 auto; padding: 1px 3px; border: 1px solid #9a7735; color: #f0d18a; background: rgba(87,61,17,.24); font-size: .46rem; font-weight: 900; letter-spacing: .04em; }
+    .source-mini { color: var(--green-dim); font-size: .47rem; text-transform: uppercase; letter-spacing: .04em; }
+    .system-links { grid-template-columns: 1fr 1fr; gap: 4px 8px; padding: 6px 8px; }
+    .system-links a { font-size: .56rem; }
+    .system-links small { font-size: .47rem; }
+    .monitor-value { padding: 6px 8px 2px; color: var(--green-bright); font-size: .75rem; font-weight: 900; letter-spacing: .03em; }
+    .monitor-sub { padding: 0 8px 4px; color: var(--muted); font-size: .53rem; line-height: 1.25; }
+    .quick-links { display: grid; gap: 4px; padding: 7px 8px; }
+    .quick-links a { color: var(--green); font-size: .61rem; text-decoration: none; }
+    .quick-links a:hover { color: var(--green-bright); text-decoration: underline; }
+    .quick-links small { display: block; color: var(--muted); font-size: .49rem; line-height: 1.2; margin-top: 2px; }
+    .state-ok { color: var(--green-bright) !important; }
+    .state-warn { color: var(--amber) !important; }
+    .state-bad { color: var(--red) !important; }
+    footer { flex: 0 0 auto; display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; padding: 2px 2px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .52rem; line-height: 1.3; }
+    .scanline { pointer-events: none; position: fixed; inset: 0; z-index: 20; opacity: .08; background: repeating-linear-gradient(to bottom, transparent 0, transparent 3px, rgba(181,226,137,.16) 4px); mix-blend-mode: screen; }
+    .blink { animation: blink 2.6s steps(2, start) infinite; }
+    @keyframes blink { to { visibility: hidden; } }
+
+    @media (max-width: 1180px) {
+      body { overflow: auto; height: auto; min-height: 100%; }
+      html { height: auto; }
+      .app { height: auto; min-height: 100vh; }
+      .main-grid { grid-template-columns: 1fr; }
+      .market-strip { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .market-card:nth-child(n+3) { grid-column: 1 / -1; }
+      .news-grid { flex: 0 0 auto; min-height: 0; }
+      .feed-card { flex: 0 0 auto; min-height: 140px; }
+      .monitor-grid { grid-template-rows: repeat(4, 145px); }
+      .module { min-height: 0; }
+      footer { margin-bottom: 8px; }
+    }
+    @media (max-width: 760px) {
+      body { padding: 8px; }
+      .topbar { align-items: flex-start; }
+      .header-right { align-items: flex-end; flex-direction: column-reverse; gap: 5px; }
+      .market-strip { grid-template-columns: 1fr 1fr; }
+      .market-card:nth-child(n+3) { grid-column: 1 / -1; }
+      .stocks-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .macro-grid { grid-template-columns: repeat(5, minmax(0,1fr)); }
+      .news-grid { display: flex; flex-direction: column; }
+      .feed-card { grid-template-columns: 112px minmax(0,1fr); min-height: 220px; }
+      .feed-card .items li { flex: 1 1 0; align-items: flex-start; flex-direction: column; justify-content: center; gap: 2px; padding: 3px 7px; }
+      .feed-card .items a, .feed-card .items .plain-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; text-overflow: clip; }
+      .feed-card .published-time { max-width: 100%; justify-content: flex-start; }
+      .monitor-grid { grid-template-columns: 1fr; grid-template-rows: none; }
+      .macro-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .monitor-card { min-height: 150px; }
+      footer { flex-direction: column; }
+    }
+    @media (max-height: 780px) and (min-width: 1181px) {
+      body { padding-top: 6px; padding-bottom: 5px; }
+      .topbar { min-height: 42px; margin-bottom: 5px; padding-bottom: 5px; }
+      .market-strip { margin-bottom: 5px; }
+      .market-card { padding-top: 5px; padding-bottom: 5px; }
+      .macro-grid { gap: 3px 5px; }
+      .main-grid { gap: 6px; }
+      .monitor-grid { gap: 5px; }
+      .module-head { padding-top: 1px; padding-bottom: 3px; }
+      .card-head { min-height: 25px; padding-top: 3px; padding-bottom: 3px; }
+      .items li { padding-top: 3px; padding-bottom: 2px; }
+      .items a, .items .plain-title { font-size: .62rem; }
+      .published-time { margin-top: 2px; font-size: .49rem; }
+      .monitor-card .items li { padding-top: 2px; padding-bottom: 2px; }
+      .monitor-card .items a, .monitor-card .items .plain-title { font-size: .57rem; }
+      footer { margin-top: 3px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div>
+          <h1>ACTUALITEITSMONITOR <span class="blink">_</span></h1>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="clock-block">
+          <div id="clock">--:--:--</div>
+          <div id="updated" role="status" aria-live="polite">INITIALISEREN…</div>
+        </div>
+        <button class="btn" id="refresh" type="button">⟳ Vernieuwen</button>
+      </div>
+    </header>
+
+    <section class="market-strip" aria-label="Strategische en financiële indicatoren">
+      <article class="panel market-card" aria-live="polite">
+        <div class="panel-head"><h2>DEFCON / INDICATIE</h2><a class="source-link" href="https://defconwarningsystem.com/" target="_blank" rel="noopener">BRON ↗</a></div>
+        <div class="defcon-main"><span id="defcon-value">—</span><span id="defcon-label">STATUS OPHALEN…</span></div>
+        <div class="market-note" id="defcon-updated">Niet-officiële derdepartij-inschatting; Amerikaanse overheid publiceert deze status niet publiekelijk.</div>
+      </article>
+      <article class="panel market-card" aria-live="polite">
+        <div class="panel-head"><h2>BITCOIN / BTC</h2><a class="source-link" href="https://www.coinbase.com/price/bitcoin" target="_blank" rel="noopener">COINBASE ↗</a></div>
+        <div id="btc-eur">—</div><div id="btc-usd">USD: — · SPOT</div>
+        <div class="market-note" id="btc-updated">Koersinformatie · markt kan 24/7 bewegen.</div>
+      </article>
+      <article class="panel market-card" aria-live="polite">
+        <div class="panel-head"><h2>US MARKETS / STOCKS</h2><span class="source-link">YAHOO FINANCE</span></div>
+        <div class="stocks-grid" id="stocks-grid">
+          <div class="stock-quote"><span class="stock-symbol">NVDA</span><span class="stock-price">—</span></div>
+          <div class="stock-quote"><span class="stock-symbol">MSFT</span><span class="stock-price">—</span></div>
+          <div class="stock-quote"><span class="stock-symbol">AAPL</span><span class="stock-price">—</span></div>
+          <div class="stock-quote"><span class="stock-symbol">AMZN</span><span class="stock-price">—</span></div>
+          <div class="stock-quote"><span class="stock-symbol">GOOGL</span><span class="stock-price">—</span></div>
+          <div class="stock-quote"><span class="stock-symbol">META</span><span class="stock-price">—</span></div>
+        </div>
+        <div class="market-note" id="stocks-updated">Indicatieve koersen · geen beleggingsadvies.</div>
+      </article>
+      <article class="panel market-card" aria-live="polite">
+        <div class="panel-head"><h2>EUROPEAN MARKETS / INDICES</h2><span class="source-link">YAHOO FINANCE</span></div>
+        <div class="stocks-grid europe-grid" id="europe-grid">
+          <div class="stock-quote"><span class="stock-symbol">AEX</span><span class="stock-price">—</span></div>
+          <div class="stock-quote"><span class="stock-symbol">DAX</span><span class="stock-price">—</span></div>
+          <div class="stock-quote"><span class="stock-symbol">EURO STOXX 50</span><span class="stock-price">—</span></div>
+          <div class="stock-quote"><span class="stock-symbol">CAC 40</span><span class="stock-price">—</span></div>
+          <div class="stock-quote"><span class="stock-symbol">FTSE 100</span><span class="stock-price">—</span></div>
+        </div>
+        <div class="market-note" id="europe-updated">Europese indexstanden · geen realtime beursfeed.</div>
+      </article>
+      <article class="panel market-card" aria-live="polite">
+        <div class="panel-head"><h2>MARKTSTRESS / GRONDSTOFFEN</h2><span class="source-link">LAATSTE BESCHIKBARE KOERS</span></div>
+        <div class="macro-grid" id="macro-grid">
+          <div class="macro-quote"><span class="macro-symbol">S&amp;P 500</span><span class="macro-price">—</span></div>
+          <div class="macro-quote"><span class="macro-symbol">NASDAQ</span><span class="macro-price">—</span></div>
+          <div class="macro-quote"><span class="macro-symbol">DOW</span><span class="macro-price">—</span></div>
+          <div class="macro-quote"><span class="macro-symbol">VIX</span><span class="macro-price">—</span></div>
+          <div class="macro-quote"><span class="macro-symbol">GOLD</span><span class="macro-price">—</span></div>
+          <div class="macro-quote"><span class="macro-symbol">SILVER</span><span class="macro-price">—</span></div>
+          <div class="macro-quote"><span class="macro-symbol">BRENT</span><span class="macro-price">—</span></div>
+          <div class="macro-quote"><span class="macro-symbol">WTI</span><span class="macro-price">—</span></div>
+          <div class="macro-quote"><span class="macro-symbol">EUR/USD</span><span class="macro-price">—</span></div>
+          <div class="macro-quote"><span class="macro-symbol">US 10Y</span><span class="macro-price">—</span></div>
+        </div>
+        <div class="market-note" id="macro-updated">Marktdata kan vertraagd zijn; geen realtime beursfeed.</div>
+      </article>
+    </section>
+
+    <main class="main-grid">
+      <section class="module" aria-label="Nieuwsfeeds">
+        <div class="module-head"><h2>01 / NIEUWS & INFORMATIE</h2><span class="module-tag">NIEUW = GEPUBLICEERD IN DE AFGELOPEN 60 MINUTEN</span></div>
+        <div class="news-grid" id="feed-grid">
+          <section class="panel feed-card" data-source="aljazeera"><div class="card-head"><h3>AL JAZEERA / WERELDNIEUWS</h3><span class="source-status">LADEN…</span></div><ol class="items"><li class="empty">Feed ophalen…</li></ol></section>
+          <section class="panel feed-card" data-source="nos"><div class="card-head"><h3>NOS / ALGEMEEN</h3><span class="source-status">LADEN…</span></div><ol class="items"><li class="empty">Feed ophalen…</li></ol></section>
+          <section class="panel feed-card" data-source="nrc"><div class="card-head"><h3>NRC / NIEUWS</h3><span class="source-status">LADEN…</span></div><ol class="items"><li class="empty">Feed ophalen…</li></ol></section>
+          <section class="panel feed-card" data-source="warwatch"><div class="card-head"><h3>OORLOGSMONITOR / OEKRAÏNE &amp; IRAN</h3><span class="source-status">LADEN…</span></div><ol class="items"><li class="empty">Oorlogsfeeds ophalen…</li></ol></section>
+          <section class="panel feed-card" data-source="nyt"><div class="card-head"><h3>THE NEW YORK TIMES</h3><span class="source-status">LADEN…</span></div><ol class="items"><li class="empty">Feed ophalen…</li></ol></section>
+          <section class="panel feed-card" data-source="rd"><div class="card-head"><h3>REFORMATORISCH DAGBLAD / KERKNIEUWS</h3><span class="source-status">LADEN…</span></div><ol class="items"><li class="empty">Feed ophalen…</li></ol></section>
+        </div>
+      </section>
+
+      <section class="module" aria-label="Crisis- en dreigingsmonitor">
+        <div class="module-head"><h2>02 / WERELDWIJDE SITUATIE</h2><span class="module-tag">BRONNEN + INDICATOREN · GEEN AUTOMATISCHE DREIGINGSRATING</span></div>
+        <div class="monitor-grid">
+          <section class="panel monitor-card" id="meteo-card"><div class="card-head"><h3>NL / WEERWAARSCHUWINGEN</h3><span class="source-status">METEOALARM</span></div><ol class="items" id="meteo-items"><li class="empty">Waarschuwingen ophalen…</li></ol></section>
+          <section class="panel monitor-card" id="gdacs-card"><div class="card-head"><h3>WERELD / RAMPEN</h3><span class="source-status">GDACS · 24 UUR</span></div><ol class="items" id="gdacs-items"><li class="empty">Gebeurtenissen ophalen…</li></ol></section>
+          <section class="panel monitor-card" id="quake-card"><div class="card-head"><h3>AARDBEVINGEN</h3><span class="source-status">USGS · M4.5+</span></div><ol class="items" id="quake-items"><li class="empty">Seismische gegevens ophalen…</li></ol></section>
+          <section class="panel monitor-card" id="nuclear-card"><div class="card-head"><h3>NUCLEAIR / IAEA</h3><span class="source-status">IAEA TOP NEWS</span></div><ol class="items" id="nuclear-items"><li class="empty">IAEA-berichten ophalen…</li></ol></section>
+          <section class="panel monitor-card" id="health-card"><div class="card-head"><h3>GEZONDHEID / UITBRAKEN</h3><span class="source-status">ECDC CDTR + EPI</span><a class="source-link" href="https://www.who.int/emergencies/disease-outbreak-news" target="_blank" rel="noopener">WHO DON ↗</a></div><ol class="items" id="health-items"><li class="empty">Uitbraakmeldingen ophalen…</li></ol></section>
+          <section class="panel monitor-card" id="cyber-card"><div class="card-head"><h3>CYBER / KRITIEKE INFRASTRUCTUUR</h3><span class="source-status">NCSC + CISA ICS</span></div><ol class="items" id="cyber-items"><li class="empty">Cyberadviezen ophalen…</li></ol></section>
+          <section class="panel monitor-card" id="noaa-card"><div class="card-head"><h3>RUIMTEWEER / NOAA SWPC</h3><span class="source-status">ACTUELE SCHAAL</span></div><div id="noaa-scale" class="monitor-value">R— / S— / G—</div><div id="noaa-note" class="monitor-sub">Ruimteweerstatus ophalen…</div><ol class="items" id="noaa-items"><li class="empty">Waarschuwingen ophalen…</li></ol></section>
+          <section class="panel monitor-card" id="asteroid-card"><div class="card-head"><h3>ASTEROÏDEN / DICHTE PASSAGES</h3><span class="source-status">ESA NEOCC</span><a class="source-link" href="https://neo.ssa.esa.int/close-approaches" target="_blank" rel="noopener">DATA ↗</a></div><div class="monitor-sub">Komende passages binnen 0,05 AU; dit zijn geen impactwaarschuwingen.</div><ol class="items" id="asteroid-items"><li class="empty">Passagegegevens ophalen…</li></ol></section>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>KEYWORD WATCH = TREFWOORDMATCH, GEEN BEVESTIGDE DREIGING · CONTROLEER OFFICIËLE BRONNEN.</span><span>AUTO-UPDATE ELKE 30 SEC · TIJDZONE EUROPE/AMSTERDAM · NIEUW = JONGER DAN 60 MIN</span></footer>
+  </div>
+  <div class="scanline" aria-hidden="true"></div>
+
+  <script>
+    const PROXY_URL = 'https://proxy.cors.dev/';
+    const MAX_NEWS_ITEMS = 5;
+    const MAX_MONITOR_ITEMS = 3;
+    const REFRESH_INTERVAL = 30 * 1000;
+    const SOURCES = [
+      { id: 'aljazeera', label: 'AL JAZEERA', url: 'https://www.aljazeera.com/xml/rss/all.xml' },
+      { id: 'nos', label: 'NOS', url: 'https://feeds.nos.nl/nosnieuwsalgemeen' },
+      { id: 'nrc', label: 'NRC', url: 'https://www.nrc.nl/rss/' },
+      {
+        id: 'warwatch', label: 'OORLOGSMONITOR', showSourceLabel: true, feeds: [
+          { label: 'RFE/RL · OEKRAÏNE', url: 'https://www.rferl.org/api/zbgvmtl-vomx-tpeq_kmr' },
+          { label: 'RFE/RL · IRAN', url: 'https://www.rferl.org/api/z-oiil-vomx-tpergmp' }
+        ]
+      },
+      { id: 'nyt', label: 'NYT', url: 'https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml' },
+      { id: 'rd', label: 'RD KERKNIEUWS', url: 'https://www.rd.nl/rss-feed?slug=kerk-and-religie' }
+    ];
+    const CYBER_FEEDS = [
+      { label: 'NCSC NL', url: 'https://advisories.ncsc.nl/rss/advisories' },
+      { label: 'CISA ICS', url: 'https://www.cisa.gov/cybersecurity-advisories/ics-advisories.xml' }
+    ];
+    const HEALTH_FEEDS = [
+      { label: 'ECDC THREATS', url: 'https://www.ecdc.europa.eu/en/taxonomy/term/1505/feed' },
+      { label: 'ECDC EPI UPDATE', url: 'https://www.ecdc.europa.eu/en/taxonomy/term/1310/feed' }
+    ];
+    const ESA_UPCOMING_URL = 'https://neo.ssa.esa.int/PSDB-portlet/download?file=esa_upcoming_close_app';
+    const ESA_CLOSE_APPROACH_PAGE = 'https://neo.ssa.esa.int/close-approaches?saveLastPath=false';
+    const MONITOR_FEEDS = [
+      { id: 'meteo', url: 'https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-netherlands', list: 'meteo-items', max: MAX_MONITOR_ITEMS },
+      { id: 'gdacs', url: 'https://www.gdacs.org/xml/rss_24h.xml', list: 'gdacs-items', max: MAX_MONITOR_ITEMS },
+      { id: 'nuclear', url: 'https://www.iaea.org/feeds/topnews', list: 'nuclear-items', max: MAX_MONITOR_ITEMS }
+    ];
+    const STOCKS = [
+      { symbol: 'NVDA', label: 'NVIDIA' }, { symbol: 'MSFT', label: 'Microsoft' },
+      { symbol: 'AAPL', label: 'Apple' }, { symbol: 'AMZN', label: 'Amazon' },
+      { symbol: 'GOOGL', label: 'Alphabet' }, { symbol: 'META', label: 'Meta' }
+    ];
+    const EUROPE_MARKETS = [
+      { symbol: '^AEX', label: 'AEX' },
+      { symbol: '^GDAXI', label: 'DAX' },
+      { symbol: '^STOXX50E', label: 'EURO STOXX 50' },
+      { symbol: '^FCHI', label: 'CAC 40' },
+      { symbol: '^FTSE', label: 'FTSE 100' }
+    ];
+    const MACRO_ASSETS = [
+      { symbol: '^GSPC', label: 'S&P 500', kind: 'index' },
+      { symbol: '^IXIC', label: 'NASDAQ', kind: 'index' },
+      { symbol: '^DJI', label: 'DOW JONES', kind: 'index' },
+      { symbol: '^VIX', label: 'VIX', kind: 'index' },
+      { symbol: 'GC=F', label: 'GOUD', kind: 'commodity' },
+      { symbol: 'SI=F', label: 'ZILVER', kind: 'commodity' },
+      { symbol: 'BZ=F', label: 'BRENT', kind: 'commodity' },
+      { symbol: 'CL=F', label: 'WTI', kind: 'commodity' },
+      { symbol: 'EURUSD=X', label: 'EUR/USD', kind: 'fx' },
+      { symbol: '^TNX', label: 'US 10Y', kind: 'yield' }
+    ];
+    const WATCH_RULES = [
+      { label: 'NUCLEAIR', pattern: /\b(nuclear|nuclear weapon|kernwapen|radioactive|radiological|uranium|reactor incident|nucleair)\b/i, className: 'urgent-pill' },
+      { label: 'MILITAIR', pattern: /\b(missile|airstrike|mobilization|mobilisation|troops|invasion|military strike|raket|mobilisatie|troepen|luchtruimsluiting)\b/i, className: 'watch-pill' },
+      { label: 'INFRA', pattern: /\b(blackout|power outage|power grid|electricity network|stroomstoring|drinkwater|telecom outage|grid failure)\b/i, className: 'watch-pill' },
+      { label: 'CYBER', pattern: /\b(cyberattack|cyber attack|ransomware|critical infrastructure|cyberaanval|hackers)\b/i, className: 'watch-pill' },
+      { label: 'RAMP', pattern: /\b(tsunami|earthquake|volcano|hurricane|flood|aardbeving|overstroming|vulkaanuitbarsting)\b/i, className: 'watch-pill' }
+    ];
+
+    const refreshButton = document.getElementById('refresh');
+    const updatedElement = document.getElementById('updated');
+    let refreshInProgress = false;
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = new Intl.DateTimeFormat('nl-NL', {
+        timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit', second: '2-digit'
+      }).format(now);
+    }
+    updateClock();
+    window.setInterval(updateClock, 1000);
+
+    function localClock(date = new Date()) {
+      return new Intl.DateTimeFormat('nl-NL', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(date);
+    }
+    function getFirstElement(parent, localName) {
+      return Array.from(parent.getElementsByTagName('*')).find(node => node.localName.toLowerCase() === localName.toLowerCase()) || null;
+    }
+    function getText(parent, localName) {
+      const element = getFirstElement(parent, localName);
+      return element ? element.textContent.trim() : '';
+    }
+    function getItemLink(item, feedUrl) {
+      const links = Array.from(item.getElementsByTagName('*')).filter(node => node.localName.toLowerCase() === 'link');
+      const preferred = links.find(node => node.getAttribute('rel') === 'alternate') || links.find(node => node.getAttribute('href')) || links[0];
+      if (!preferred) return '';
+      const rawLink = (preferred.getAttribute('href') || preferred.textContent || '').trim();
+      if (!rawLink) return '';
+      try { const url = new URL(rawLink, feedUrl); return ['http:', 'https:'].includes(url.protocol) ? url.href : ''; }
+      catch (_) { return ''; }
+    }
+    function getPublicationValue(item) {
+      for (const field of ['pubDate', 'published', 'issued', 'date', 'updated']) {
+        const value = getText(item, field);
+        if (value) return value;
+      }
+      return '';
+    }
+    function parseFeed(xmlText, feedUrl) {
+      const xml = new DOMParser().parseFromString(xmlText, 'application/xml');
+      if (xml.querySelector('parsererror')) throw new Error('Ongeldige RSS-/Atom-feed.');
+      const entries = Array.from(xml.getElementsByTagName('*')).filter(node => ['item', 'entry'].includes(node.localName.toLowerCase()));
+      return entries.map(item => ({
+        title: getText(item, 'title'), link: getItemLink(item, feedUrl),
+        publishedRaw: getPublicationValue(item),
+        summary: getText(item, 'summary') || getText(item, 'description') || getText(item, 'content'),
+        severity: getText(item, 'severity'), expiresRaw: getText(item, 'expires')
+      })).filter(item => item.title);
+    }
+    function parseDate(raw) {
+      if (!raw) return null;
+      const date = new Date(raw);
+      return Number.isNaN(date.valueOf()) ? null : date;
+    }
+    function formatDutchDateTime(date) {
+      return new Intl.DateTimeFormat('nl-NL', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' }).format(date).replace(/\./g, '');
+    }
+    function relativeTime(date) {
+      const diff = Date.now() - date.getTime();
+      if (diff >= 0 && diff < 60 * 60 * 1000) {
+        const mins = Math.floor(diff / 60000);
+        return { fresh: true, label: `NIEUW · ${mins < 1 ? 'ZOJUÍST' : `${mins} MIN`}` };
+      }
+      return { fresh: false, label: '' };
+    }
+    function watchRule(item) {
+      const searchable = `${item.title || ''} ${item.summary || ''}`;
+      return WATCH_RULES.find(rule => rule.pattern.test(searchable)) || null;
+    }
+    function showMessage(listElement, message) {
+      const li = document.createElement('li'); li.className = 'empty'; li.textContent = message; listElement.replaceChildren(li);
+    }
+    function appendItem(listElement, item, options = {}) {
+      const li = document.createElement('li');
+      const title = document.createElement(item.link ? 'a' : 'span');
+      title.textContent = item.title || 'Zonder titel';
+      title.title = item.title || '';
+      if (item.link) { title.href = item.link; title.target = '_blank'; title.rel = 'noopener noreferrer'; }
+      else title.className = 'plain-title';
+      li.append(title);
+      const date = parseDate(item.publishedRaw);
+      const published = document.createElement('div'); published.className = 'published-time';
+      if (item.sourceLabel && !options.hideSourceLabel) {
+        const source = document.createElement('span'); source.className = 'source-mini'; source.textContent = item.sourceLabel;
+        published.append(source);
+      }
+      if (date) {
+        const time = document.createElement('time'); time.dateTime = date.toISOString(); time.textContent = formatDutchDateTime(date); time.title = `Publicatietijd: ${date.toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam' })} (Nederlandse tijd)`;
+        published.append(time);
+        const age = relativeTime(date);
+        if (age.fresh) { const pill = document.createElement('span'); pill.className = 'new-pill' + (options.urgent ? ' urgent-pill' : ''); pill.textContent = age.label; published.append(pill); }
+      } else if (item.displayTime) {
+        const display = document.createElement('span'); display.textContent = item.displayTime; display.title = item.displayTimeTitle || item.displayTime; published.append(display);
+      } else {
+        const noDate = document.createElement('span'); noDate.textContent = options.noDateText || 'Tijd niet vermeld'; published.append(noDate);
+      }
+      if (options.watch) {
+        const rule = watchRule(item);
+        if (rule) {
+          const tag = document.createElement('span'); tag.className = rule.className; tag.textContent = `WATCH · ${rule.label}`;
+          tag.title = 'Automatische trefwoordmatch; geen bevestiging van een dreiging.';
+          published.append(tag);
+        }
+      }
+      li.append(published);
+      listElement.append(li);
+    }
+    function showItems(listElement, items, options = {}) {
+      listElement.replaceChildren();
+      if (!items.length) { showMessage(listElement, options.emptyText || 'Geen actuele berichten gevonden.'); return; }
+      items.slice(0, options.max || MAX_NEWS_ITEMS).forEach(item => appendItem(listElement, item, options));
+    }
+    async function fetchText(url) {
+      const response = await fetch(PROXY_URL + url, { method: 'GET', credentials: 'omit', cache: 'no-store' });
+      if (!response.ok) throw new Error(response.headers.get('X-Cors-Error') || `HTTP ${response.status}`);
+      return response.text();
+    }
+    async function loadSource(source) {
+      const card = document.querySelector(`[data-source="${source.id}"]`);
+      const status = card.querySelector('.source-status'); const list = card.querySelector('.items');
+      status.textContent = 'LADEN…';
+      let sourceDetails = source.url || '';
+      try {
+        let items = [];
+        if (Array.isArray(source.feeds)) {
+          const results = await Promise.allSettled(source.feeds.map(async feed => {
+            const parsed = parseFeed(await fetchText(feed.url), feed.url);
+            return parsed.map(item => ({ ...item, sourceLabel: feed.label }));
+          }));
+          const successful = results.filter(result => result.status === 'fulfilled');
+          if (!successful.length) throw new Error('Geen van de oorlogsfeeds is bereikbaar.');
+          items = successful.flatMap(result => result.value);
+          items.sort((a, b) => (parseDate(b.publishedRaw)?.getTime() || 0) - (parseDate(a.publishedRaw)?.getTime() || 0));
+          sourceDetails = source.feeds.map(feed => feed.url).join(' | ');
+          const failedCount = results.length - successful.length;
+          status.textContent = `${items.length ? Math.min(items.length, MAX_NEWS_ITEMS) : 0} ARTIKELEN · ${successful.length}/${source.feeds.length} FEEDS · ${localClock()}`;
+          if (failedCount) status.textContent += ` · ${failedCount} OFFLINE`;
+        } else {
+          items = parseFeed(await fetchText(source.url), source.url).map(item => ({ ...item, sourceLabel: source.label }));
+          status.textContent = `${items.length ? Math.min(items.length, MAX_NEWS_ITEMS) : 0} · ${localClock()}`;
+        }
+        items = items.slice(0, MAX_NEWS_ITEMS);
+        showItems(list, items, { max: MAX_NEWS_ITEMS, watch: true, hideSourceLabel: !source.showSourceLabel });
+        status.title = sourceDetails;
+        return { ok: true, items };
+      } catch (error) {
+        showMessage(list, 'Feed niet bereikbaar. Controleer de bron of probeer opnieuw.');
+        status.textContent = 'OFFLINE'; status.title = `${error.message} · ${sourceDetails || source.url || ''}`; return { ok: false, items: [] };
+      }
+    }
+    async function loadMonitorFeed(source) {
+      const list = document.getElementById(source.list);
+      const card = document.getElementById(`${source.id}-card`);
+      const status = card?.querySelector('.source-status');
+      if (status) status.textContent = 'LADEN…';
+      try {
+        let items = parseFeed(await fetchText(source.url), source.url).map(item => ({ ...item, sourceLabel: source.id.toUpperCase() }));
+        if (source.id === 'meteo') {
+          items = items.filter(item => {
+            const expires = parseDate(item.expiresRaw);
+            return !expires || expires.getTime() > Date.now();
+          });
+        }
+        showItems(list, items, { max: source.max, emptyText: source.id === 'meteo' ? 'Geen actieve waarschuwing in deze feed.' : 'Geen recente berichten in deze feed.', urgent: source.id === 'meteo', watch: true });
+        if (status) status.textContent = `${Math.min(items.length, source.max)} · ${localClock()}`;
+        if (card && source.id === 'meteo') {
+          const severity = items.some(x => /extreme|severe/i.test(x.severity)) ? 'state-bad' : items.length ? 'state-warn' : 'state-ok';
+          status.className = `source-status ${severity}`;
+        }
+        return true;
+      } catch (error) {
+        showMessage(list, 'Bron niet bereikbaar. Open de officiële bron voor actuele informatie.');
+        if (status) { status.textContent = 'OFFLINE'; status.title = error.message; }
+        return false;
+      }
+    }
+    async function loadAggregateFeeds(feeds, listId, cardId, max, emptyText, watch = true) {
+      const list = document.getElementById(listId);
+      const card = document.getElementById(cardId);
+      const status = card?.querySelector('.source-status');
+      if (status) status.textContent = 'LADEN…';
+      const results = await Promise.allSettled(feeds.map(async feed => {
+        const items = parseFeed(await fetchText(feed.url), feed.url).map(item => ({ ...item, sourceLabel: feed.label }));
+        return items;
+      }));
+      const successful = results.filter(result => result.status === 'fulfilled');
+      const items = successful.flatMap(result => result.value).sort((a, b) => {
+        const da = parseDate(a.publishedRaw)?.getTime() || 0;
+        const db = parseDate(b.publishedRaw)?.getTime() || 0;
+        return db - da;
+      });
+      if (successful.length) showItems(list, items, { max, emptyText, watch });
+      else showMessage(list, 'Geen van de gekoppelde bronnen is bereikbaar.');
+      if (status) {
+        status.textContent = successful.length ? `${successful.length}/${feeds.length} BRONNEN · ${localClock()}` : 'OFFLINE';
+        status.title = results.filter(r => r.status === 'rejected').map(r => r.reason?.message || 'Fout').join('; ');
+      }
+      return successful.length > 0;
+    }
+
+    function formatCurrency(value, currency, maximumFractionDigits = 2) {
+      return new Intl.NumberFormat('nl-NL', { style: 'currency', currency, maximumFractionDigits }).format(value);
+    }
+    async function loadDefcon() {
+      const valueEl = document.getElementById('defcon-value'); const labelEl = document.getElementById('defcon-label');
+      const updatedEl = document.getElementById('defcon-updated'); const homeUrl = 'https://defconwarningsystem.com/';
+      try {
+        const html = await fetchText(homeUrl);
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const image = Array.from(doc.querySelectorAll('img')).find(img => /DEFCON\s*[1-5]/i.test(`${img.alt || ''} ${img.title || ''}`));
+        const visibleText = `${image?.alt || ''} ${image?.title || ''} ${doc.body?.innerText || doc.body?.textContent || ''}`;
+        const match = visibleText.match(/DEFCON\s*([1-5])(?:\s*[-–—]\s*(Condition\s+)?([A-Za-z]+))?/i);
+        if (!match) throw new Error('Geen actuele status aangetroffen.');
+        const level = Number(match[1]);
+        const condition = match[3] || ({ 1: 'Red', 2: 'Orange', 3: 'Yellow', 4: 'Blue', 5: 'Green' }[level]);
+        valueEl.textContent = `DEFCON ${level}`; labelEl.textContent = `CONDITION ${condition.toUpperCase()}`;
+        valueEl.style.color = ({ 1: '#ff6b5d', 2: '#ff9d55', 3: '#e8bd62', 4: '#9dc8e7', 5: '#b6d88a' })[level];
+        updatedEl.textContent = `Niet-officiële website · gecontroleerd ${localClock()}`;
+      } catch (error) {
+        valueEl.textContent = '—'; labelEl.textContent = 'NIET BESCHIKBAAR'; updatedEl.textContent = 'Derdepartijbron niet uitleesbaar; geen officiële status beschikbaar.'; updatedEl.title = error.message;
+      }
+    }
+    async function loadBitcoin() {
+      const eurEl = document.getElementById('btc-eur'); const usdEl = document.getElementById('btc-usd'); const updatedEl = document.getElementById('btc-updated');
+      try {
+        const pairs = await Promise.all(['BTC-EUR', 'BTC-USD'].map(async pair => {
+          const response = await fetch(`https://api.coinbase.com/v2/prices/${pair}/spot`, { credentials: 'omit', cache: 'no-store' });
+          if (!response.ok) throw new Error(`Coinbase HTTP ${response.status}`);
+          const body = await response.json(); const amount = Number(body?.data?.amount);
+          if (!Number.isFinite(amount)) throw new Error('Ongeldige koers');
+          return { pair, amount };
+        }));
+        eurEl.textContent = formatCurrency(pairs.find(x => x.pair === 'BTC-EUR').amount, 'EUR', 0);
+        usdEl.textContent = `USD: ${formatCurrency(pairs.find(x => x.pair === 'BTC-USD').amount, 'USD', 0)} · SPOTKOERS`;
+        updatedEl.textContent = `Coinbase · ${localClock()}`;
+      } catch (error) { eurEl.textContent = 'NIET BESCHIKBAAR'; usdEl.textContent = 'BTC-koers niet opgehaald.'; usdEl.title = error.message; updatedEl.textContent = 'Bron niet bereikbaar.'; }
+    }
+    async function loadQuote(asset) {
+      const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(asset.symbol)}?range=1d&interval=1d`;
+      const response = await fetch(PROXY_URL + url, { credentials: 'omit', cache: 'no-store' });
+      if (!response.ok) throw new Error(`Yahoo HTTP ${response.status}`);
+      const body = await response.json(); const meta = body?.chart?.result?.[0]?.meta;
+      const price = Number(meta?.regularMarketPrice);
+      if (!Number.isFinite(price)) throw new Error('Geen koers');
+      const previous = Number(meta?.chartPreviousClose ?? meta?.previousClose);
+      const changePct = Number.isFinite(previous) && previous !== 0 ? ((price - previous) / previous) * 100 : null;
+      return { ...asset, price, currency: meta.currency || 'USD', changePct, name: meta.longName || meta.shortName || asset.label };
+    }
+    async function renderQuoteGrid(assets, gridId, updatedId, type) {
+      const grid = document.getElementById(gridId); const updatedEl = document.getElementById(updatedId);
+      const results = await Promise.allSettled(assets.map(loadQuote));
+      grid.replaceChildren(); let successes = 0;
+      results.forEach((result, index) => {
+        const asset = assets[index];
+        const quote = document.createElement('div'); quote.className = type === 'macro' ? 'macro-quote' : 'stock-quote';
+        const symbol = document.createElement('span'); symbol.className = type === 'macro' ? 'macro-symbol' : 'stock-symbol';
+        symbol.textContent = (type === 'macro' || type === 'europe') ? asset.label : asset.symbol; symbol.title = asset.label;
+        const price = document.createElement('span'); price.className = type === 'macro' ? 'macro-price' : 'stock-price';
+        if (result.status === 'fulfilled') {
+          successes++;
+          const value = result.value;
+          if (asset.kind === 'yield') price.textContent = `${value.price.toFixed(2)}%`;
+          else if (asset.kind === 'fx') price.textContent = value.price.toFixed(4);
+          else if (asset.kind === 'commodity') price.textContent = formatCurrency(value.price, value.currency, 2);
+          else price.textContent = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 0 }).format(value.price);
+          price.title = value.name;
+          if (value.changePct !== null) {
+            const change = document.createElement('span'); change.className = `macro-change ${value.changePct >= 0 ? 'positive' : 'negative'}`;
+            change.textContent = `${value.changePct >= 0 ? '+' : ''}${value.changePct.toFixed(2)}%`;
+            change.title = 'Verandering ten opzichte van vorige slotkoers';
+            quote.append(symbol, price, change);
+          } else quote.append(symbol, price);
+        } else {
+          price.textContent = '—'; price.title = result.reason?.message || 'Koers niet beschikbaar'; quote.append(symbol, price);
+        }
+        grid.append(quote);
+      });
+      updatedEl.textContent = `${successes}/${assets.length} beschikbaar · ${localClock()} · Yahoo Finance`;
+    }
+    async function loadMarkets() {
+      await Promise.allSettled([
+        loadDefcon(), loadBitcoin(),
+        renderQuoteGrid(STOCKS, 'stocks-grid', 'stocks-updated', 'stock'),
+        renderQuoteGrid(EUROPE_MARKETS, 'europe-grid', 'europe-updated', 'europe'),
+        renderQuoteGrid(MACRO_ASSETS, 'macro-grid', 'macro-updated', 'macro')
+      ]);
+    }
+
+    async function loadEarthquakes() {
+      const list = document.getElementById('quake-items'); const status = document.querySelector('#quake-card .source-status');
+      const url = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson';
+      try {
+        const response = await fetch(PROXY_URL + url, { credentials: 'omit', cache: 'no-store' });
+        if (!response.ok) throw new Error(`USGS HTTP ${response.status}`);
+        const data = await response.json(); const features = (data.features || []).sort((a,b) => b.properties.time - a.properties.time);
+        const items = features.map(feature => ({
+          title: `${Number(feature.properties.mag).toFixed(1)} M · ${feature.properties.place}`,
+          link: feature.properties.url, publishedRaw: new Date(feature.properties.time).toISOString(), sourceLabel: 'USGS'
+        }));
+        showItems(list, items, { max: 3, emptyText: 'Geen aardbevingen van M4.5+ gemeld in de afgelopen 24 uur.', watch: true });
+        status.textContent = `${items.length} · ${localClock()}`; status.className = `source-status ${items.length ? 'state-warn' : 'state-ok'}`;
+        return true;
+      } catch (error) { showMessage(list, 'USGS-gegevens niet beschikbaar.'); status.textContent = 'OFFLINE'; status.title = error.message; return false; }
+    }
+    function parseUtcDate(raw) {
+      if (!raw) return null;
+      const normalised = raw.includes('T') ? raw : raw.replace(' ', 'T') + 'Z';
+      const date = new Date(normalised); return Number.isNaN(date.valueOf()) ? null : date;
+    }
+    async function loadNoaa() {
+      const scaleEl = document.getElementById('noaa-scale'); const noteEl = document.getElementById('noaa-note');
+      const list = document.getElementById('noaa-items'); const status = document.querySelector('#noaa-card .source-status');
+      const base = 'https://services.swpc.noaa.gov/products/';
+      try {
+        const [scaleResponse, alertsResponse] = await Promise.all([
+          fetch(PROXY_URL + base + 'noaa-scales.json', { credentials: 'omit', cache: 'no-store' }),
+          fetch(PROXY_URL + base + 'alerts.json', { credentials: 'omit', cache: 'no-store' })
+        ]);
+        if (!scaleResponse.ok || !alertsResponse.ok) throw new Error('NOAA-data niet bereikbaar');
+        const scales = await scaleResponse.json(); const alerts = await alertsResponse.json();
+        const current = scales['0'] || Object.values(scales)[0];
+        if (!current) throw new Error('Geen schaalgegevens ontvangen');
+        const r = current.R?.Scale ?? '—'; const s = current.S?.Scale ?? '—'; const g = current.G?.Scale ?? '—';
+        scaleEl.textContent = `R${r}  /  S${s}  /  G${g}`;
+        const rText = current.R?.Text || 'onbekend'; const sText = current.S?.Text || 'onbekend'; const gText = current.G?.Text || 'onbekend';
+        noteEl.textContent = `Radio: ${rText} · Straling: ${sText} · Geomagnetisch: ${gText} · ${current.DateStamp || ''} ${current.TimeStamp || ''} UTC`;
+        const recentAlerts = (Array.isArray(alerts) ? alerts : []).filter(alert => {
+          const issued = parseUtcDate(alert.issue_datetime);
+          return issued && Date.now() - issued.getTime() < 24 * 60 * 60 * 1000 && Date.now() >= issued.getTime();
+        }).slice(0, 3).map(alert => {
+          const message = String(alert.message || '').replace(/\r/g, '').split('\n').map(line => line.trim()).find(line => /\b(WARNING|WATCH|ALERT|SUMMARY|CANCEL)\b/i.test(line)) || String(alert.message || '').split('\n')[0] || alert.product_id;
+          return { title: message, publishedRaw: parseUtcDate(alert.issue_datetime)?.toISOString(), link: 'https://www.swpc.noaa.gov/', sourceLabel: 'NOAA' };
+        });
+        showItems(list, recentAlerts, { max: 3, emptyText: 'Geen NOAA-waarschuwingen in de afgelopen 24 uur.', urgent: true, watch: true });
+        const elevated = [r,s,g].some(v => Number(v) > 0);
+        status.textContent = `${elevated ? 'VERHOOGD' : 'NORMAAL'} · ${localClock()}`; status.className = `source-status ${elevated || recentAlerts.length ? 'state-warn' : 'state-ok'}`;
+        return true;
+      } catch (error) {
+        scaleEl.textContent = 'R— / S— / G—'; noteEl.textContent = 'Ruimteweerstatus niet beschikbaar.';
+        showMessage(list, 'NOAA-waarschuwingen niet opgehaald.'); status.textContent = 'OFFLINE'; status.title = error.message; return false;
+      }
+    }
+
+    async function loadHealthOutbreaks() {
+      return loadAggregateFeeds(
+        HEALTH_FEEDS,
+        'health-items',
+        'health-card',
+        MAX_MONITOR_ITEMS,
+        'Geen recente uitbraakmeldingen in de gekoppelde feeds.',
+        true
+      );
+    }
+
+    function formatNumber(value, digits = 0) {
+      return new Intl.NumberFormat('nl-NL', { maximumFractionDigits: digits }).format(value);
+    }
+    function parseEsaCloseApproaches(raw) {
+      const now = new Date();
+      const items = [];
+      for (const line of raw.split(/\r?\n/)) {
+        const columns = line.split('|').map(value => value.trim());
+        if (columns.length < 10 || !/^\d{4}-\d{2}-\d{2}$/.test(columns[1] || '')) continue;
+        const [designation, dateText, kmRaw, auRaw, ldRaw, diameterRaw, estimatedRaw] = columns;
+        const eventDate = new Date(`${dateText}T23:59:59Z`);
+        const km = Number(kmRaw);
+        const ld = Number(ldRaw);
+        const diameter = Number(diameterRaw);
+        if (Number.isNaN(eventDate.valueOf()) || eventDate < now || !Number.isFinite(km) || !Number.isFinite(ld)) continue;
+        const diameterText = Number.isFinite(diameter) && diameter > 0
+          ? ` · ${estimatedRaw.includes('*') ? '≈' : ''}${formatNumber(diameter)} m`
+          : '';
+        const dateLabel = new Intl.DateTimeFormat('nl-NL', {
+          day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC'
+        }).format(new Date(`${dateText}T12:00:00Z`)).replace(/\./g, '');
+        items.push({
+          title: `${designation} · ${formatNumber(ld, 2)} LD van de aarde${diameterText}`,
+          link: 'https://neo.ssa.esa.int/close-approaches',
+          sourceLabel: 'ESA NEOCC',
+          displayTime: `PASSAGE ${dateLabel} · ${formatNumber(km)} KM`,
+          displayTimeTitle: `Verwachte passage op ${dateText} UTC. Afstand ${kmRaw} km (${ldRaw} LD). Geen voorspelde inslag.`
+        });
+      }
+      return items.slice(0, MAX_MONITOR_ITEMS);
+    }
+
+    function parseEsaCloseApproachPage(raw) {
+      const doc = new DOMParser().parseFromString(raw, 'text/html');
+      const items = [];
+      for (const row of Array.from(doc.querySelectorAll('tr'))) {
+        const cells = Array.from(row.querySelectorAll('td')).map(cell => cell.textContent.trim().replace(/\s+/g, ' '));
+        if (cells.length < 6 || !/^\d{4}-\d{2}-\d{2}$/.test(cells[1] || '')) continue;
+        const [designation, dateText, kmRaw, auRaw, ldRaw, diameterRaw] = cells;
+        const eventDate = new Date(`${dateText}T23:59:59Z`);
+        const km = Number(kmRaw.replace(/,/g, ''));
+        const ld = Number(ldRaw.replace(/,/g, ''));
+        const diameter = Number(String(diameterRaw).replace(/[^0-9.]/g, ''));
+        if (Number.isNaN(eventDate.valueOf()) || eventDate < new Date() || !Number.isFinite(km) || !Number.isFinite(ld)) continue;
+        const dateLabel = new Intl.DateTimeFormat('nl-NL', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${dateText}T12:00:00Z`)).replace(/\./g, '');
+        items.push({
+          title: `${designation} · ${formatNumber(ld, 2)} LD van de aarde${Number.isFinite(diameter) && diameter > 0 ? ` · ≈${formatNumber(diameter)} m` : ''}`,
+          link: ESA_CLOSE_APPROACH_PAGE, sourceLabel: 'ESA NEOCC',
+          displayTime: `PASSAGE ${dateLabel} · ${formatNumber(km)} KM`,
+          displayTimeTitle: `Verwachte passage op ${dateText} UTC. Afstand ${kmRaw} km (${ldRaw} LD). Geen voorspelde inslag.`
+        });
+      }
+      return items.slice(0, MAX_MONITOR_ITEMS);
+    }
+
+    async function loadAsteroidData() {
+      const list = document.getElementById('asteroid-items');
+      const card = document.getElementById('asteroid-card');
+      const status = card?.querySelector('.source-status');
+      if (status) status.textContent = 'LADEN…';
+      try {
+        let items = [];
+        let sourceUsed = 'ESA-download';
+        try {
+          const raw = await fetchText(ESA_UPCOMING_URL);
+          items = parseEsaCloseApproaches(raw);
+          if (!raw.includes('Last Update:') && !raw.includes('|')) throw new Error('Onverwacht gegevensformaat');
+        } catch (downloadError) {
+          sourceUsed = 'ESA-webpagina';
+          const page = await fetchText(ESA_CLOSE_APPROACH_PAGE);
+          items = parseEsaCloseApproachPage(page);
+          if (!items.length) throw downloadError;
+        }
+        showItems(list, items, {
+          max: MAX_MONITOR_ITEMS,
+          emptyText: 'Geen aankomende passages binnen 0,05 AU in de beschikbare lijst.'
+        });
+        if (status) {
+          status.textContent = `${items.length} KOMEND · ${localClock()}`;
+          status.className = `source-status ${items.length ? 'state-warn' : 'state-ok'}`;
+          status.title = `ESA NEO Coordination Centre · ${sourceUsed} · lijst wordt dagelijks bijgewerkt.`;
+        }
+        return true;
+      } catch (error) {
+        showMessage(list, 'ESA-passagegegevens niet beschikbaar. Open de officiële close-approachlijst.');
+        if (status) { status.textContent = 'OFFLINE'; status.title = error.message; }
+        return false;
+      }
+    }
+
+    async function loadMonitorData() {
+      const results = await Promise.allSettled([
+        ...MONITOR_FEEDS.map(loadMonitorFeed),
+        loadAggregateFeeds(CYBER_FEEDS, 'cyber-items', 'cyber-card', 3, 'Geen recente cyberadviezen in de feeds.', true),
+        loadHealthOutbreaks(), loadAsteroidData(), loadEarthquakes(), loadNoaa()
+      ]);
+      return results.filter(r => r.status === 'fulfilled' && r.value).length;
+    }
+    async function loadAll() {
+      if (refreshInProgress) return;
+      refreshInProgress = true;
+      refreshButton.disabled = true;
+      updatedElement.textContent = 'DATA WORDT VERNIEUWD…';
+      try {
+        const [newsResults, monitorCount] = await Promise.all([
+          Promise.all(SOURCES.map(loadSource)), loadMonitorData(), loadMarkets()
+        ]);
+        const successCount = newsResults.filter(result => result.ok).length;
+        updatedElement.textContent = `${successCount}/6 NIEUWS · ${monitorCount}/8 MONITORS · ${localClock()}`;
+      } catch (error) {
+        updatedElement.textContent = `VERNIEUWING GEDEELTELIJK MISLUKT · ${localClock()}`;
+      } finally {
+        refreshInProgress = false;
+        refreshButton.disabled = false;
+      }
+    }
+    refreshButton.addEventListener('click', loadAll);
+    loadAll();
+    window.setInterval(loadAll, REFRESH_INTERVAL);
+  </script>
+</body>
+</html>
