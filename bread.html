@@ -280,7 +280,7 @@
 <body>
 <main class="shell">
 <header class="page-header" id="pageHeader">
-    <div class="eyebrow" id="holidayEyebrow">Daily Reading and Psalm-Singing Lectionary</div>
+    <div class="eyebrow" id="holidayEyebrow">Daily Reading and Psalm-Singing Plan</div>
     <h1><span class="title-decoration" id="leftTitleDecoration" aria-hidden="true"></span>Bread for the Miserable<span class="title-decoration" id="rightTitleDecoration" aria-hidden="true"></span></h1>
     <p class="subtitle">Glory be to the Father, and to the Son, and to the Holy Ghost.</p>
     <p class="liturgical-day hidden" id="liturgicalDayLabel" aria-live="polite"></p>
@@ -656,7 +656,7 @@ function updateHolidayDecorations(picked) {
   if (!header || !eyebrow || !leftDecoration || !rightDecoration) return;
 
   header.classList.remove('holiday-season', 'holiday-christmas', 'holiday-easter');
-  eyebrow.textContent = 'Daily Reading and Psalm-Singing Lectionary';
+  eyebrow.textContent = 'Daily Reading and Psalm-Singing Plan';
   leftDecoration.textContent = '';
   rightDecoration.textContent = '';
 
