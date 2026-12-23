@@ -148,8 +148,9 @@
     margin: 11px 0 0; color: var(--muted); font: .84rem/1.5 system-ui, sans-serif;
   }
   .church-service-heading { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 700; }
-  .church-service-item { display: block; margin: 2px 0; }
+  .church-service-item { display: block; margin: 2px 0 5px; }
   .church-service-item strong { color: var(--ink); font-weight: 650; }
+  .church-service-location { display: block; margin-top: 1px; color: var(--muted); font-size: .9em; font-weight: 400; }
   .church-service-info strong { color: var(--ink); font-weight: 650; }
   .church-service-info a { color: var(--accent-dark); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
   .church-service-source-note { color: var(--muted); font-size: .9em; }
@@ -349,6 +350,7 @@
         <label class="settings-option"><input type="checkbox" id="gloriaPatriToggle"> Gloria Patri na iedere Psalmlezing</label>
         <label class="settings-option"><input type="checkbox" id="churchServiceToggle" checked> Eerstvolgende twee kerkdiensten tonen <span class="settings-stage">(alfafase)</span></label>
         <div id="churchServiceSettings" class="hidden" aria-label="Instellingen kerkdiensten">
+          <label class="settings-option church-location-option"><input type="checkbox" id="churchLocationToggle" checked> Dienstlocatie (adres) tonen</label>
           <div class="field church-ical-field">
             <label for="churchIcalUrl">iCal-link van Kerktijden.nl</label>
             <input type="url" id="churchIcalUrl" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://…">
@@ -992,10 +994,10 @@ const KERKTIJDEN_URL_STORAGE_KEY = 'brood-voor-ellendigen-church-ical-url-v1';
 const KERKTIJDEN_CACHE_PREFIX = 'brood-voor-ellendigen-kerktijden-cache-v2:';
 const KERKTIJDEN_DEFAULT_CACHE_KEY = 'brood-voor-ellendigen-kerktijden-ical-cache-v1';
 const SCHUILPLAATS_FALLBACK_SERVICES = [
-  { date: '2026-12-25', time: '10:00', speaker: 'ds. P.C.H. Kleinbloesem', title: 'Eerste Kerstdag Dienst' },
-  { date: '2026-12-27', time: '10:00', speaker: 'ds. J.R. van Vugt', title: 'Reguliere dienst' },
-  { date: '2026-12-31', time: '19:00', speaker: 'evangelist A. Vorstelman', title: 'Oudjaarsdienst' },
-  { date: '2027-01-01', time: '10:00', speaker: 'ds. J. Kommerie', title: 'Nieuwjaarsdienst' }
+  { date: '2026-12-25', time: '10:00', speaker: 'ds. P.C.H. Kleinbloesem', title: 'Eerste Kerstdag Dienst', location: 'Gastendonkstraat 2, 5961 JX Horst' },
+  { date: '2026-12-27', time: '10:00', speaker: 'ds. J.R. van Vugt', title: 'Reguliere dienst', location: 'Gastendonkstraat 2, 5961 JX Horst' },
+  { date: '2026-12-31', time: '19:00', speaker: 'evangelist A. Vorstelman', title: 'Oudjaarsdienst', location: 'Gastendonkstraat 2, 5961 JX Horst' },
+  { date: '2027-01-01', time: '10:00', speaker: 'ds. J. Kommerie', title: 'Nieuwjaarsdienst', location: 'Gastendonkstraat 2, 5961 JX Horst' }
 ];
 let activeKerktijdenIcalUrl = DEFAULT_KERKTIJDEN_ICAL_URL;
 let KERKTIJDEN_PUBLISHED_SERVICES = [...SCHUILPLAATS_FALLBACK_SERVICES];
@@ -1083,11 +1085,18 @@ function parseKerktijdenICalendar(icsText) {
       speaker = 'nog niet vermeld';
     }
 
+    const location = decodeICalendarText(event.LOCATION?.value || '')
+      .replace(/\s*\n\s*/g, ', ')
+      .replace(/\s+/g, ' ')
+      .replace(/^, |, $/g, '')
+      .trim();
+
     services.push({
       date: start.date,
       time: start.time || 'tijd niet vermeld',
       speaker,
       title: summary,
+      location,
       published: true
     });
   }
@@ -1208,11 +1217,27 @@ function renderNextChurchServices(picked) {
       ? service.time
       : `${service.time.replace(':', '.')} uur`;
     const speakerText = service.speaker || 'nog niet vermeld';
-    const titleText = String(service.title || '').replace(/\s+/g, ' ').trim();
+    let titleText = String(service.title || '').replace(/\s+/g, ' ').trim();
+    // Sommige Kerktijden-items vermelden de voorganger zowel in DESCRIPTION
+    // (waaruit speakerText wordt gehaald) als vooraan in SUMMARY. Verwijder
+    // die herhaalde naam uit de diensttitel, zodat de voorganger één keer staat.
+    if (speakerText && speakerText !== 'nog niet vermeld') {
+      const escapedSpeaker = speakerText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      titleText = titleText
+        .replace(new RegExp(`^\\s*${escapedSpeaker}\\s*(?:[-–—:|·]\\s*)?`, 'i'), '')
+        .trim();
+    }
     // Toon alleen de compacte, vetgedrukte agenda-regel; laat categorieën,
     // video-/audio-links en overige beschrijvende agenda-informatie weg.
     details.textContent = `${dateText} · ${timeText} · Voorganger: ${speakerText}${titleText ? ` - ${titleText}` : ''}`;
     row.appendChild(details);
+    const locationText = String(service.location || '').replace(/\s+/g, ' ').trim();
+    if ($('churchLocationToggle')?.checked && locationText) {
+      const locationLine = document.createElement('span');
+      locationLine.className = 'church-service-location';
+      locationLine.textContent = `Locatie: ${locationText}`;
+      row.appendChild(locationLine);
+    }
     element.appendChild(row);
   });
 
@@ -1225,12 +1250,16 @@ function renderNextChurchServices(picked) {
   const settings = $('churchServiceSettings');
   const urlInput = $('churchIcalUrl');
   const applyButton = $('applyChurchIcalUrl');
+  const locationToggle = $('churchLocationToggle');
   const toggleStorageKey = 'brood-voor-ellendigen-church-service-v1';
+  const locationToggleStorageKey = 'brood-voor-ellendigen-church-location-v1';
   if (!toggle) return;
 
   try {
     const savedToggle = localStorage.getItem(toggleStorageKey);
     toggle.checked = savedToggle === null ? true : savedToggle === 'true';
+    const savedLocationToggle = localStorage.getItem(locationToggleStorageKey);
+    if (locationToggle) locationToggle.checked = savedLocationToggle === null ? true : savedLocationToggle === 'true';
     const savedUrl = localStorage.getItem(KERKTIJDEN_URL_STORAGE_KEY);
     if (savedUrl) activeKerktijdenIcalUrl = savedUrl;
   } catch (_) {
@@ -1252,6 +1281,12 @@ function renderNextChurchServices(picked) {
     try { localStorage.setItem(toggleStorageKey, String(toggle.checked)); } catch (_) {}
     syncChurchServiceVisibility();
     if (toggle.checked && kerktijdenAgendaStatus !== 'live') loadKerktijdenAgenda();
+  });
+
+  locationToggle?.addEventListener('change', () => {
+    try { localStorage.setItem(locationToggleStorageKey, String(locationToggle.checked)); } catch (_) {}
+    const selected = $('selectedDate')?.value;
+    if (selected && toggle.checked) renderNextChurchServices(dateFromValue(selected));
   });
 
   applyButton?.addEventListener('click', async () => {
