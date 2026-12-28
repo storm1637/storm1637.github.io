@@ -174,6 +174,8 @@
   .settings-content strong { display: block; margin-bottom: 10px; }
   .settings-option { display: flex; align-items: center; gap: 9px; margin: 10px 0; cursor: pointer; }
   .settings-option input { width: 17px; height: 17px; accent-color: var(--accent); }
+  .settings-suboptions { margin: 0 0 8px 26px; padding-left: 12px; border-left: 2px dashed var(--line); }
+  .settings-suboptions .settings-option { margin: 8px 0; }
   .settings-divider { border: 0; border-top: 1px solid var(--line); margin: 15px 0; }
   .settings-note { margin: 11px 0 0; color: var(--muted); font-size: .75rem; }
   .reading-font-settings { margin: 12px 0 14px; }
@@ -196,6 +198,14 @@
     font: 650 .8rem/1.25 system-ui, sans-serif;
   }
   .church-ical-apply:disabled { opacity: .6; cursor: wait; }
+  .settings-reset-button {
+    display: block; width: 100%; margin-top: 12px; min-height: 40px;
+    padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--accent-soft); color: var(--ink); cursor: pointer;
+    font: 650 .82rem/1.25 system-ui, sans-serif;
+  }
+  .settings-reset-button:hover { border-color: var(--accent); background: var(--soft); }
+  html.dark-mode .settings-reset-button { background: #354b38; color: var(--ink); border-color: var(--line); }
   .section-off { display: none !important; }
   .catechism-card { overflow: visible; }
   .catechism-head { padding: 22px 25px 18px; border-bottom: 1px solid var(--line); }
@@ -338,6 +348,55 @@
   #readingContent .verse { font-size: calc(1.06rem * var(--reading-font-scale, 1)); }
   #hymnContent .hymn-stanza-text { font-size: calc(1.04rem * var(--reading-font-scale, 1)); }
   #readingContent .gloria-patri { font-size: calc(.94rem * var(--reading-font-scale, 1)); }
+  .prayers-content { padding: 10px 25px 28px; }
+  .christian-prayer { padding: 18px 0 13px; border-bottom: 1px solid var(--line); }
+  .christian-prayer:first-child { padding-top: 12px; }
+  .christian-prayer:last-child { border-bottom: 0; }
+  .christian-prayer h3 { margin: 0 0 12px; color: var(--accent-dark); font-size: 1.27rem; font-weight: 600; }
+  .christian-prayer .prayer-text { margin: 0 0 10px; font-size: calc(1.06rem * var(--reading-font-scale, 1)); line-height: 1.72; }
+  .christian-prayer .prayer-text:last-child { margin-bottom: 0; }
+  .creeds-card { overflow: hidden; }
+  .creeds-content { padding: 10px 25px 28px; }
+  .creed-article { padding: 18px 0 13px; }
+  .creed-article h3 { margin: 0 0 12px; color: var(--accent-dark); font-size: 1.27rem; font-weight: 600; }
+  .creed-text { margin: 0 0 10px; font-size: calc(1.06rem * var(--reading-font-scale, 1)); line-height: 1.72; }
+  .creed-text:last-child { margin-bottom: 0; }
+  .creed-verse {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: start;
+    column-gap: .6rem;
+  }
+  .creed-verse-number {
+    color: var(--muted);
+    font-size: .88em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.72;
+    text-align: right;
+  }
+  .creed-verse-body { min-width: 0; }
+  .creeds-info {
+    margin: 10px 0 0;
+    font: .86rem/1.6 system-ui, sans-serif;
+  }
+  .creeds-info > summary {
+    color: var(--accent-dark);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .creeds-info-body {
+    margin-top: 10px;
+    padding: 13px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+  }
+  .creeds-info-body p { margin: 0 0 10px; }
+  .creeds-info-body p:last-child { margin-bottom: 0; }
+  @media (max-width: 720px) {
+    .prayers-content, .creeds-content { padding: 6px 17px 23px; }
+  }
 </style>
 </head>
 <body>
@@ -354,10 +413,22 @@
       <div class="settings-content">
         <strong>Onderdelen tonen of verbergen</strong>
         <label class="settings-option"><input type="checkbox" data-section="section-catechism" checked> Heidelbergse Catechismus</label>
+        <label class="settings-option"><input type="checkbox" id="christianPrayersToggle"> Christelijke gebeden</label>
+        <div class="settings-suboptions" id="christianPrayerSuboptions" aria-label="Afzonderlijke christelijke gebeden">
+          <label class="settings-option"><input type="checkbox" id="morningPrayerToggle"> Het morgengebed</label>
+          <label class="settings-option"><input type="checkbox" id="eveningPrayerToggle"> Het avondgebed</label>
+          <label class="settings-option"><input type="checkbox" id="sundayPrayerToggle"> Gebed des zondags voor de predikatie</label>
+        </div>
         <label class="settings-option"><input type="checkbox" data-section="section-psalms" checked> Psalmen</label>
         <label class="settings-option"><input type="checkbox" data-section="section-hymn"> Psalmberijming 1773</label>
         <label class="settings-option"><input type="checkbox" data-section="section-gospels"> De vier evangeliën in zes maanden</label>
         <label class="settings-option"><input type="checkbox" data-section="section-brotherhood"> Brotherhood gebedsrooster</label>
+        <label class="settings-option"><input type="checkbox" id="creedsToggle" checked> Belijdenissen</label>
+        <div class="settings-suboptions" id="creedsSuboptions" aria-label="Afzonderlijke belijdenissen">
+          <label class="settings-option"><input type="checkbox" id="apostolicCreedToggle" checked> Apostolische geloofsbelijdenis</label>
+          <label class="settings-option"><input type="checkbox" id="niceneCreedToggle" checked> Geloofsbelijdenis van Nicea</label>
+          <label class="settings-option"><input type="checkbox" id="athanasianCreedToggle" checked> Geloofsbelijdenis van Athanasius (op feestdagen)</label>
+        </div>
         <hr class="settings-divider">
         <strong>Weergave</strong>
         <div class="reading-font-settings" aria-label="Lettergrootte van de lezingen">
@@ -371,12 +442,14 @@
         </div>
         <label class="settings-option"><input type="checkbox" id="darkModeToggle"> Donkere modus</label>
         <label class="settings-option"><input type="checkbox" id="liturgicalDayToggle"> Liturgische zondag of feestdag tonen</label>
-        <label class="settings-option"><input type="checkbox" id="weekNumberToggle"> Weeknummer tonen</label>
+        <label class="settings-option"><input type="checkbox" id="weekNumberToggle" checked> Weeknummer tonen</label>
         <label class="settings-option"><input type="checkbox" id="holidayDecorationsToggle" checked> Feestdagen versieringen</label>
-        <label class="settings-option"><input type="checkbox" id="gloriaPatriToggle"> Gloria Patri na iedere Psalmlezing</label>
-        <label class="settings-option"><input type="checkbox" id="churchServiceToggle" checked> Eerstvolgende twee kerkdiensten tonen <span class="settings-stage">(alfafase)</span></label>
+        <label class="settings-option"><input type="checkbox" id="gloriaPatriToggle" checked> Gloria Patri na iedere Psalmlezing</label>
+        <label class="settings-option"><input type="checkbox" id="churchServiceToggle"> Eerstvolgende twee kerkdiensten tonen <span class="settings-stage">(alfafase)</span></label>
         <div id="churchServiceSettings" class="hidden" aria-label="Instellingen kerkdiensten">
-          <label class="settings-option church-location-option"><input type="checkbox" id="churchLocationToggle" checked> Dienstlocatie (adres) tonen</label>
+          <div class="settings-suboptions" aria-label="Aanvullende instellingen kerkdiensten">
+            <label class="settings-option church-location-option"><input type="checkbox" id="churchLocationToggle"> Dienstlocatie (adres) tonen</label>
+          </div>
           <div class="field church-ical-field">
             <label for="churchIcalUrl">iCal-link van Kerktijden.nl</label>
             <input type="url" id="churchIcalUrl" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://…">
@@ -426,6 +499,8 @@
           </div>
           <div class="time-note">De vier gebedsmomenten worden automatisch gekozen op basis van de lokale tijd. De tijden zijn afzonderlijk aanpasbaar en worden op dit apparaat bewaard.</div>
         </div>
+        <hr class="settings-divider">
+        <button type="button" class="settings-reset-button" id="resetDefaultSettingsButton">Terug naar standaardinstellingen</button>
       </div>
     </details>
   </header>
@@ -483,6 +558,74 @@
     <div class="reading-content catechism-content" id="dagtekst" aria-live="polite">De tekst wordt geladen...</div>
   </section>
 
+  <section class="reading-card prayers-card" data-reading-section id="section-prayers" aria-label="Christelijke gebeden">
+    <div class="reading-head">
+      <div class="reading-topline">
+        <h2>Christelijke gebeden</h2>
+        <span class="badge">Automatisch weergegeven</span>
+      </div>
+    </div>
+    <div class="prayers-content" id="prayersContent">
+    <article class="christian-prayer" id="morningPrayer">
+      <h3>Het morgengebed</h3>
+        <p class="prayer-text">O barmhartige Vader, wij danken U dat Gij dezen nacht zo getrouwelijk voor ons gewaakt hebt, en bidden U dat Gij ons wilt sterken met Uw Heiligen Geest, Die ons voortaan geleide; dat wij dezen dag (mitsgaders al de dagen onzes levens) mogen besteden tot alle gerechtigheid en heiligheid; en wat wij in handen nemen, dat onze ogen altijd zien om Uw eer te verbreiden, alzo, dat wij al den voorspoed onzes voornemens van Uw milde hand alleen verwachten. En opdat wij zulke genade van U verkrijgen, wil ons (naar Uw belofte) vergeven al onze zonden, om het heilig lijden en bloedvergieten van onzen Heere Jezus Christus; want zij zijn ons van harte leed. Verlicht ook onze harten, opdat wij, alle werken der duisternis afgelegd hebbende, als kinderen des lichts in een nieuw leven mogen wandelen in alle godzaligheid.</p>
+        <p class="prayer-text">Geef ook Uw zegen tot de verkondiging van Uw Goddelijk Woord. Verstoor alle werken des duivels. Sterk alle getrouwe kerkendienaars en overheden Uws volks. Troost alle vervolgde en benauwde harten, door Jezus Christus, Uw lieven Zoon, Die ons beloofd heeft dat Gij ons alles wat wij U in Zijn Naam bidden, zekerlijk geven zult, en daarom ons alzo heeft bevolen te bidden:</p>
+        <p class="prayer-text">Onze Vader, Die in de hemelen zijt,</p>
+        <p class="prayer-text">Uw Naam worde geheiligd.</p>
+        <p class="prayer-text">Uw Koninkrijk kome.</p>
+        <p class="prayer-text">Uw wil geschiede, gelijk in den hemel, alzo ook op de aarde.</p>
+        <p class="prayer-text">Geef ons heden ons dagelijks brood.</p>
+        <p class="prayer-text">En vergeef ons onze schulden, gelijk ook wij vergeven onzen schuldenaren.</p>
+        <p class="prayer-text">En leid ons niet in verzoeking, maar verlos ons van den boze.</p>
+        <p class="prayer-text">Want Uw is het Koninkrijk en de kracht en de heerlijkheid, in der eeuwigheid.</p>
+        <p class="prayer-text">Verleen ons ook Uw genade dat wij naar Uw wil mogen leven, welken Gij ons in Uw wet geopenbaard hebt en in deze tien geboden begrepen:</p>
+        <p class="prayer-text">Ik ben de HEERE uw God, Die u uit Egypteland, uit het diensthuis, uitgeleid heb.</p>
+        <p class="prayer-text">Gij zult geen andere goden voor Mijn aangezicht hebben.</p>
+        <p class="prayer-text">Gij zult u geen gesneden beeld, noch enige gelijkenis maken, van hetgeen dat boven in den hemel is, noch van hetgeen dat onder op de aarde is, noch van hetgeen dat in de wateren onder de aarde is. Gij zult u voor die niet buigen, noch hen dienen; want Ik, de HEERE uw God, ben een ijverig God, Die de misdaad der vaderen bezoek aan de kinderen, aan het derde en aan het vierde lid dergenen die Mij haten; en doe barmhartigheid aan duizenden dergenen die Mij liefhebben en Mijn geboden onderhouden.</p>
+        <p class="prayer-text">Gij zult den Naam des HEEREN uws Gods niet ijdellijk gebruiken; want de HEERE zal niet onschuldig houden die Zijn Naam ijdellijk gebruikt.</p>
+        <p class="prayer-text">Gedenk den sabbatdag, dat gij dien heiligt. Zes dagen zult gij arbeiden en al uw werk doen; maar de zevende dag is de sabbat des HEEREN uws Gods; dan zult gij geen werk doen, gij, noch uw zoon, noch uw dochter, noch uw dienstknecht, noch uw dienstmaagd, noch uw vee, noch uw vreemdeling, die in uw poorten is; want in zes dagen heeft de HEERE den hemel en de aarde gemaakt, de zee, en alles wat daarin is, en Hij rustte ten zevenden dage; daarom zegende de HEERE den sabbatdag, en heiligde denzelven.</p>
+        <p class="prayer-text">Eer uw vader en uw moeder, opdat uw dagen verlengd worden in het land dat u de HEERE uw God geeft.</p>
+        <p class="prayer-text">Gij zult niet doodslaan.</p>
+        <p class="prayer-text">Gij zult niet echtbreken.</p>
+        <p class="prayer-text">Gij zult niet stelen.</p>
+        <p class="prayer-text">Gij zult geen valse getuigenis spreken tegen uw naaste.</p>
+        <p class="prayer-text">Gij zult niet begeren uws naasten huis; gij zult niet begeren uws naasten vrouw, noch zijn dienstknecht, noch zijn dienstmaagd, noch zijn os, noch zijn ezel, noch iets dat uws naasten is.</p>
+        <p class="prayer-text">Amen.</p>
+    </article>
+    <article class="christian-prayer" id="eveningPrayer">
+      <h3>Het avondgebed</h3>
+        <p class="prayer-text">O barmhartige God, eeuwig Licht, schijnende in de duisternis, Gij Die den nacht der zonden en alle blindheid des harten verdrijft; naardien Gij den nacht verordend hebt om te rusten, gelijk den dag om te arbeiden; zo bidden wij U, geef dat onze lichamen in vrede en stilheid rusten, opdat zij daarna bekwaam mogen zijn den arbeid dien zij dragen moeten, door te staan. Matig onzen slaap, dat die niet onordelijk zij, opdat wij aan lichaam en ziel onbevlekt mogen blijven, ja, dat onze slaap zelfs geschiede tot Uw eer. Verlicht de ogen van ons verstand, opdat wij in den dood niet ontslapen, maar altijd verwachten onze verlossing uit deze ellendigheid. Bescherm ons ook tegen alle aanvechting des duivels, ons in Uw heilig geleide nemende.</p>
+        <p class="prayer-text">En naardien wij dezen dag niet doorgebracht hebben zonder tegen U grotelijks gezondigd te hebben, zo bidden wij U, wil onze zonden bedekken door Uw barmhartigheid, gelijk Gij alle dingen op aarde met de duisternis des nachts bedekt, opdat wij daarom van Uw aanschijn niet verstoten worden. Geef ook rust en troost aan alle kranken, bedroefden, en aangevochten harten, door onzen Heere Jezus Christus, Die ons alzo heeft leren bidden:</p>
+        <p class="prayer-text">Onze Vader, Die in de hemelen zijt,</p>
+        <p class="prayer-text">Uw Naam worde geheiligd.</p>
+        <p class="prayer-text">Uw Koninkrijk kome.</p>
+        <p class="prayer-text">Uw wil geschiede, gelijk in den hemel, alzo ook op de aarde.</p>
+        <p class="prayer-text">Geef ons heden ons dagelijks brood.</p>
+        <p class="prayer-text">En vergeef ons onze schulden, gelijk ook wij vergeven onzen schuldenaren.</p>
+        <p class="prayer-text">En leid ons niet in verzoeking, maar verlos ons van den boze.</p>
+        <p class="prayer-text">Want Uw is het Koninkrijk en de kracht en de heerlijkheid, in der eeuwigheid.</p>
+        <p class="prayer-text">Amen.</p>
+    </article>
+    <article class="christian-prayer" id="sundayPrayer">
+      <h3>Gebed des zondags voor de predikatie</h3>
+        <p class="prayer-text">O eeuwige God en allergenadigste Vader, wij verootmoedigen ons uit den grond des harten voor Uw hoge Majesteit, tegen Welke wij zo menigmaal en zo gruwelijk gezondigd hebben, en bekennen dat (zo Gij met ons in het gericht wilt gaan) wij niet anders dan den eeuwigen dood verdiend hebben. Want behalve dat wij allen door de erfzonde voor U onrein en kinderen des toorns zijn, ontvangen uit zondig zaad, en in ongerechtigheid geboren, waardoor allerhande boze lusten, tegen U en onzen naaste strijdende, in ons wonen, zo hebben wij nog bovendien met de daad Uw geboden menigmaal en zonder ophouden overtreden, nalatende wat Gij ons geboden hadt, en doende wat ons klaarlijk verboden was.</p>
+        <p class="prayer-text">Wij hebben allen als schapen gedwaald, en hebben grotelijks tegen U gezondigd, hetwelk wij bekennen, en het is ons van harte leed; ja, wij belijden, tot onze vernedering en tot prijs van Uw ontferming te onswaarts, dat onze zonden het getal van de haren onzes hoofds te boven gaan, en dat wij tienduizend talenten schuldig zijn, waartegen wij niets hebben om te betalen; waarom wij ook niet waardig zijn Uw kinderen genaamd te worden, noch onze ogen op te slaan ten hemel, om onze gebeden voor U uit te spreken.</p>
+        <p class="prayer-text">Nochtans, o Heere God en barmhartige Vader, wetende dat Gij den dood des zondaars niet begeert, maar dat hij zich bekere en leve, en dat Uw barmhartigheid oneindig is, die Gij bewijst aan degenen die zich tot U bekeren; wij roepen U van harte aan, in het vertrouwen op onzen Middelaar Jezus Christus, Die het Lam Gods is, Dat de zonde der wereld wegneemt, en bidden U dat Gij wilt medelijden hebben met onze zwakheid, ons om Christus&#x27; wil al onze zonden vergevende. Was ons in de zuivere fontein Zijns bloeds, opdat wij rein en sneeuwwit worden. Dek onze naaktheid met Zijn onschuld en gerechtigheid, om de eer Uws Naams. Reinig ons verstand van alle blindheid, en onze harten van allen moedwil en hardnekkigheid.</p>
+        <p class="prayer-text">Open thans den mond Uws dienaars, en vervul dien met Uw wijsheid en kennis, opdat hij Uw Woord zuiverlijk en vrijmoediglijk verkondige. Bereid ook ons aller harten, opdat wij datzelve horen, verstaan en bewaren mogen. Schrijf Uw wetten (naar Uw belofte) in de tafelen onzer harten, en geef ons lust en kracht daarin te wandelen, tot prijs en eer Uws Naams en tot stichting Uwer gemeente.</p>
+        <p class="prayer-text">Dit alles, o genadige Vader, bidden en begeren wij in den Naam van Jezus Christus, Die ons alzo heeft leren bidden:</p>
+        <p class="prayer-text">Onze Vader, Die in de hemelen zijt,</p>
+        <p class="prayer-text">Uw Naam worde geheiligd.</p>
+        <p class="prayer-text">Uw Koninkrijk kome.</p>
+        <p class="prayer-text">Uw wil geschiede, gelijk in den hemel, alzo ook op de aarde.</p>
+        <p class="prayer-text">Geef ons heden ons dagelijks brood.</p>
+        <p class="prayer-text">En vergeef ons onze schulden, gelijk ook wij vergeven onzen schuldenaren.</p>
+        <p class="prayer-text">En leid ons niet in verzoeking, maar verlos ons van den boze.</p>
+        <p class="prayer-text">Want Uw is het Koninkrijk en de kracht en de heerlijkheid, in der eeuwigheid.</p>
+        <p class="prayer-text">Amen.</p>
+    </article>
+    </div>
+  </section>
+
 <section class="reading-card" data-reading-section id="section-psalms" aria-live="polite">
     <div class="reading-head">
       <div class="reading-topline">
@@ -530,6 +673,95 @@
   </section>
   <section class="reading-card embedded-reading" data-reading-section id="section-brotherhood" aria-label="Brotherhood gebedsrooster">
     <iframe id="brotherhoodFrame" title="Brotherhood gebedsrooster" loading="eager" referrerpolicy="no-referrer"></iframe>
+  </section>
+
+  <section class="reading-card creeds-card" data-reading-section id="section-creeds" aria-label="Belijdenissen">
+    <div class="reading-head">
+      <div class="reading-topline">
+        <h2>Belijdenissen</h2>
+        <span class="badge">Automatisch weergegeven</span>
+      </div>
+      <details class="creeds-info">
+        <summary>Toelichting</summary>
+        <div class="creeds-info-body">
+          <p>De apostolische geloofsbelijdenis wordt, wanneer ingeschakeld, standaard dagelijks getoond.</p>
+          <p>Wanneer de geloofsbelijdenis van Nicea is ingeschakeld, wordt deze standaard weergegeven op zondagen, in plaats van de apostolische geloofsbelijdenis.</p>
+          <p>Wanneer de geloofsbelijdenis van Athanasius is ingeschakeld, wordt deze weergegeven op de volgende (feest)dagen: de eerste Kerstdag, Epifanie, de eerste Paasdag, Hemelvaartsdag, de eerste Pinksterdag en zondag Trinitatis. Deze belijdenis wordt dan weergegeven in plaats van de apostolische geloofsbelijdenis of de geloofsbelijdenis van Nicea, wanneer deze zijn ingeschakeld.</p>
+        </div>
+      </details>
+    </div>
+    <div class="creeds-content" id="creedsContent">
+    <article class="creed-article hidden" id="apostolicCreed">
+      <h3>Apostolische geloofsbelijdenis</h3>
+        <p class="creed-text">Ik geloof in God den Vader, den Almachtige, Schepper des hemels en der aarde.</p>
+        <p class="creed-text">En in Jezus Christus, Zijn eniggeboren Zoon, onzen Heere;</p>
+        <p class="creed-text">Die ontvangen is van den Heiligen Geest, geboren uit de maagd Maria;</p>
+        <p class="creed-text">Die geleden heeft onder Pontius Pilatus, is gekruisigd, gestorven en begraven, nedergedaald ter helle;</p>
+        <p class="creed-text">Ten derden dage wederom opgestaan van de doden;</p>
+        <p class="creed-text">Opgevaren ten hemel, zittende ter rechterhand Gods des almachtigen Vaders;</p>
+        <p class="creed-text">Vanwaar Hij komen zal om te oordelen de levenden en de doden.</p>
+        <p class="creed-text">Ik geloof in den Heiligen Geest.</p>
+        <p class="creed-text">Ik geloof een heilige, algemene Christelijke Kerk, de gemeenschap der heiligen;</p>
+        <p class="creed-text">Vergeving der zonden;</p>
+        <p class="creed-text">Wederopstanding des vleses;</p>
+        <p class="creed-text">En een eeuwig leven.</p>
+    </article>
+    <article class="creed-article hidden" id="niceneCreed">
+      <h3>Geloofsbelijdenis van Nicea</h3>
+        <p class="creed-text">Ik geloof in één God, den almachtigen Vader, Schepper des hemels en der aarde, aller zienlijke en onzienlijke dingen.</p>
+        <p class="creed-text">En in één Heere Jezus Christus, den eniggeboren Zoon van God, geboren uit den Vader vóór alle eeuwen; God uit God, Licht uit Licht, waarachtig God uit waarachtig God; geboren, niet gemaakt, van hetzelfde wezen met den Vader, door Wien alle dingen gemaakt zijn. Die om ons mensen en om onze zaligheid, is nedergekomen uit den hemel, en vlees is geworden van den Heiligen Geest uit de maagd Maria, en een mens geworden is; ook voor ons gekruisigd is onder Pontius Pilatus, geleden heeft, en begraven is; en ten derden dage opgestaan is naar de Schriften, en opgevaren is ten hemel; zit ter rechterhand des Vaders, en zal wederkomen met heerlijkheid, om te oordelen de levenden en de doden; wiens rijk geen einde zal hebben.</p>
+        <p class="creed-text">En in den Heiligen Geest, die Heere is en levend maakt, die van den Vader en den Zoon uitgaat, die te zamen met den Vader en den Zoon aangebeden en verheerlijkt wordt, die gesproken heeft door de Profeten.</p>
+        <p class="creed-text">En één, heilige, algemene en Apostolische Kerk.</p>
+        <p class="creed-text">Ik belijd één Doop tot vergeving der zonden, verwacht de opstanding der doden, en het leven der toekomende eeuw. Amen.</p>
+    </article>
+    <article class="creed-article hidden" id="athanasianCreed">
+      <h3>Geloofsbelijdenis van Athanasius</h3>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">1.</span><span class="creed-verse-body">Zo wie wil zalig zijn, dien is vóór alle dingen nodig, dat hij het algemeen geloof houde.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">2.</span><span class="creed-verse-body">Zo iemand dit niet geheel en ongeschonden bewaart, die zal zonder twijfel eeuwig verloren gaan.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">3.</span><span class="creed-verse-body">Het algemeen geloof is dit, dat wij den Enigen God in de Drieheid, en de Drieheid in de Eenheid eren;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">4.</span><span class="creed-verse-body">Zonder de Personen te vermengen, of het wezen en de zelfstandigheid te delen.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">5.</span><span class="creed-verse-body">Want de Persoon des Vaders is een ander; die des Zoons is een ander; die des Heiligen Geestes is een ander;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">6.</span><span class="creed-verse-body">Maar de Vader, en de Zoon en de Heilige Geest, hebben één Godheid, gelijke eer en gelijke eeuwige heerlijkheid.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">7.</span><span class="creed-verse-body">Hoedanig de Vader is, zodanig is ook de Zoon, zodanig is ook de Heilige Geest.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">8.</span><span class="creed-verse-body">De Vader is ongeschapen, de Zoon is ongeschapen, de Heilige Geest is ongeschapen;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">9.</span><span class="creed-verse-body">Onmetelijk is de Vader, onmetelijk is de Zoon, onmetelijk is de Heilige Geest;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">10.</span><span class="creed-verse-body">De Vader is eeuwig, de Zoon is eeuwig, de Heilige Geest is eeuwig;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">11.</span><span class="creed-verse-body">Nochtans zijn het niet drie eeuwigen, maar het is één eeuwige;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">12.</span><span class="creed-verse-body">Gelijk het ook niet drie ongeschapenen of drie onmetelijken zijn, maar één ongeschapene en één onmetelijke is.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">13.</span><span class="creed-verse-body">Desgelijks is de Vader almachtig, de Zoon almachtig, de Heilige Geest almachtig;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">14.</span><span class="creed-verse-body">En nochtans zijn het niet drie almachtigen, maar het is één almachtige.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">15.</span><span class="creed-verse-body">Alzo is ook de Vader God, de Zoon God, de Heilige Geest God;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">16.</span><span class="creed-verse-body">En nochtans zijn het niet drie Goden, maar het is één God;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">17.</span><span class="creed-verse-body">Alzo is de Vader Heere, de Zoon Heere, de Heilige Geest Heere;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">18.</span><span class="creed-verse-body">En nochtans zijn het niet drie Heeren, maar het is één Heere.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">19.</span><span class="creed-verse-body">Want gelijk wij door de Christelijke waarheid genoodzaakt worden, een iegelijken Persoon afzonderlijk God of Heere te noemen,</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">20.</span><span class="creed-verse-body">Alzo is ons ook door het algemeen geloof verboden drie Goden of Heeren te belijden.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">21.</span><span class="creed-verse-body">De Vader is van niemand gemaakt, noch geschapen, noch gegenereerd;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">22.</span><span class="creed-verse-body">De Zoon is van de Vader alleen, niet gemaakt, noch geschapen, maar gegenereerd;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">23.</span><span class="creed-verse-body">De Heilige Geest is van de Vader en de Zoon, niet gemaakt, noch geschapen, noch gegenereerd, maar uitgegaan.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">24.</span><span class="creed-verse-body">Zo is er dan één Vader, niet drie Vaders; één Zoon, niet drie Zonen; één Heilige Geest, niet drie Heilige Geesten.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">25.</span><span class="creed-verse-body">En in deze Drieheid is niet eerst of laatst, niet meest of minst;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">26.</span><span class="creed-verse-body">Maar de ganse drie Personen hebben gelijke eeuwigheid, en zijn zichzelf allezins gelijk;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">27.</span><span class="creed-verse-body">Zodat alom (gelijk nu gezegd is) de Eénheid in de Drieheid en de Drieheid in de Eénheid te eren zij.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">28.</span><span class="creed-verse-body">Daarom zo iemand zalig wil worden, die moet aldus van de Drievuldigheid geloven.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">29.</span><span class="creed-verse-body">Maar het is tot de eeuwige zaligheid nodig, dat hij ook de menswording van onzen Heere Jezus Christus getrouwelijk gelove.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">30.</span><span class="creed-verse-body">Zo is dan het rechte geloof, dat wij geloven en belijden, dat onze Heere Jezus Christus, Gods Zoon, God en mens is.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">31.</span><span class="creed-verse-body">Hij is God, uit de zelfstandigheid des Vaders vóór alle tijden gegenereerd; en een mens uit de zelfstandigheid Zijner moeder in den tijd geboren;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">32.</span><span class="creed-verse-body">Volkomen God, volkomen mens, hebbende een redelijke ziel en een menselijk vlees;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">33.</span><span class="creed-verse-body">Den Vader gelijk naar de Godheid, minder dan de Vader, naar de mensheid.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">34.</span><span class="creed-verse-body">Die, hoewel Hij God en mens is, zo is Hij nochtans niet twee, maar één Christus;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">35.</span><span class="creed-verse-body">Hij is één, niet door verandering der Godheid in het vlees, maar door de aanneming der mensheid in God;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">36.</span><span class="creed-verse-body">Hij is één, niet door vermening der zelfstandigheid, maar door éénheid des Persoons.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">37.</span><span class="creed-verse-body">Want gelijk de redelijke ziel en het vlees één mens zijn, alzo is God en mens één Christus.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">38.</span><span class="creed-verse-body">Die geleden heeft om onze zaligheid; nedergedaald is ter helle; ten derden dage weder is opgestaan van de doden;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">39.</span><span class="creed-verse-body">Opgevaren is ten hemel; zittende ter rechterhand Gods, des almachtigen Vaders;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">40.</span><span class="creed-verse-body">En van daar zal komen om te oordelen de levenden en de doden;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">41.</span><span class="creed-verse-body">Bij wiens komst alle mensen zullen weder opstaan met hun lichamen;</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">42.</span><span class="creed-verse-body">En van hun eigen werken rekenschap geven.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">43.</span><span class="creed-verse-body">En die goed gedaan hebben, zullen in het eeuwige leven gaan, maar die kwaad gedaan hebben, in het eeuwige vuur.</span></p>
+        <p class="creed-text creed-verse"><span class="creed-verse-number">44.</span><span class="creed-verse-body">Dit is het algemeen geloof, hetwelk, indien iemand het niet getrouw en vast gelooft, die zal niet kunnen zalig worden.</span></p>
+    </article>
+    </div>
   </section>
 </div>
 
@@ -868,6 +1100,61 @@ function latinTitleForPsalm(psalmNo, first, last) {
     .filter(part => part.end >= from && part.start <= to)
     .map(part => `${part.label}: ${part.title}`)
     .join(' · ');
+}
+
+function renderChristianPrayers(picked) {
+  const morningEnabled = $('morningPrayerToggle')?.checked !== false;
+  const eveningEnabled = $('eveningPrayerToggle')?.checked !== false;
+  const sundayEnabled = $('sundayPrayerToggle')?.checked !== false;
+  const groupEnabled = morningEnabled || eveningEnabled || sundayEnabled;
+  const session = automaticSession();
+  const isSunday = new Date(Date.UTC(picked.year, picked.month - 1, picked.day, 12)).getUTCDay() === 0;
+
+  const morningVisible = groupEnabled && morningEnabled && session === 'morning';
+  const eveningVisible = groupEnabled && eveningEnabled && session === 'evening';
+  const sundayVisible = groupEnabled && sundayEnabled && isSunday;
+
+  $('morningPrayer')?.classList.toggle('hidden', !morningVisible);
+  $('eveningPrayer')?.classList.toggle('hidden', !eveningVisible);
+  $('sundayPrayer')?.classList.toggle('hidden', !sundayVisible);
+  $('section-prayers')?.classList.toggle('section-off', !(morningVisible || eveningVisible || sundayVisible));
+}
+
+// Kies dagelijks de Apostolische geloofsbelijdenis, op zondag (indien ingeschakeld)
+// de Geloofsbelijdenis van Nicea, en op de genoemde feestdagen (indien ingeschakeld)
+// de Geloofsbelijdenis van Athanasius.
+function isAthanasianCreedFeastDay(picked) {
+  const year = picked.year;
+  const selected = liturgicalDate(year, picked.month, picked.day);
+  const easter = gregorianEasterSunday(year);
+  const pentecost = liturgicalAddDays(easter, 49);
+  const trinitySunday = liturgicalAddDays(pentecost, 7);
+  const feastDates = [
+    liturgicalDate(year, 12, 25),                 // Eerste Kerstdag
+    liturgicalDate(year, 1, 6),                   // Epifanie
+    easter,                                       // Eerste Paasdag
+    liturgicalAddDays(easter, 39),                // Hemelvaartsdag
+    pentecost,                                    // Eerste Pinksterdag
+    trinitySunday                                 // Drie-eenheid / Zondag Trinitatis
+  ];
+  return feastDates.some(feast => liturgicalSameDate(selected, feast));
+}
+
+function renderCreeds(picked) {
+  const apostolicEnabled = $('apostolicCreedToggle')?.checked !== false;
+  const niceneEnabled = $('niceneCreedToggle')?.checked !== false;
+  const athanasianEnabled = $('athanasianCreedToggle')?.checked !== false;
+  const selected = liturgicalDate(picked.year, picked.month, picked.day);
+  const isSunday = selected.getUTCDay() === 0;
+  const useAthanasian = athanasianEnabled && isAthanasianCreedFeastDay(picked);
+  const activeCreed = useAthanasian
+    ? 'athanasianCreed'
+    : (isSunday && niceneEnabled ? 'niceneCreed' : (apostolicEnabled ? 'apostolicCreed' : null));
+
+  ['apostolicCreed', 'niceneCreed', 'athanasianCreed'].forEach(id => {
+    $(id)?.classList.toggle('hidden', id !== activeCreed);
+  });
+  $('section-creeds')?.classList.toggle('section-off', !activeCreed);
 }
 
 function renderReading(day, session) {
@@ -1284,13 +1571,14 @@ function renderNextChurchServices(picked) {
 
   try {
     const savedToggle = localStorage.getItem(toggleStorageKey);
-    toggle.checked = savedToggle === null ? true : savedToggle === 'true';
+    toggle.checked = savedToggle === null ? false : savedToggle === 'true';
     const savedLocationToggle = localStorage.getItem(locationToggleStorageKey);
-    if (locationToggle) locationToggle.checked = savedLocationToggle === null ? true : savedLocationToggle === 'true';
+    if (locationToggle) locationToggle.checked = savedLocationToggle === null ? false : savedLocationToggle === 'true';
     const savedUrl = localStorage.getItem(KERKTIJDEN_URL_STORAGE_KEY);
     if (savedUrl) activeKerktijdenIcalUrl = savedUrl;
   } catch (_) {
-    toggle.checked = true;
+    toggle.checked = false;
+    if (locationToggle) locationToggle.checked = false;
   }
   if (urlInput) urlInput.value = activeKerktijdenIcalUrl;
 
@@ -1370,6 +1658,8 @@ function updateDisplay() {
     : 'De dag van de maand bepaalt de lezing.';
   const session = manualSession || automaticSession();
   renderCatechism(picked);
+  renderChristianPrayers(picked);
+  renderCreeds(picked);
   renderReading(day, session);
   renderHymnForDate(picked);
   syncEmbeddedReaders();
@@ -1421,7 +1711,11 @@ prayerTimeInputIds.forEach(id => $(id).addEventListener('change', savePrayerTime
   const label = document.getElementById('liturgicalDayLabel');
   const storageKey = 'brood-voor-ellendigen-liturgical-day-v1';
   if (!toggle || !label) return;
-  try { toggle.checked = localStorage.getItem(storageKey) === 'true'; } catch (_) {}
+  // Standaard uit; alleen een expliciet opgeslagen keuze schakelt dit in.
+  try {
+    const saved = localStorage.getItem(storageKey);
+    toggle.checked = saved === 'true';
+  } catch (_) { toggle.checked = false; }
   function apply() {
     label.classList.toggle('hidden', !toggle.checked);
     const value = document.getElementById('selectedDate')?.value;
@@ -1437,13 +1731,16 @@ prayerTimeInputIds.forEach(id => $(id).addEventListener('change', savePrayerTime
   apply();
 })();
 
-// Optioneel weeknummer bij de datumselectie; standaard uitgeschakeld.
+// Optioneel weeknummer bij de datumselectie; standaard ingeschakeld.
 (function setupWeekNumberToggle() {
   const toggle = document.getElementById('weekNumberToggle');
   const label = document.getElementById('weekNumberLabel');
   const storageKey = 'brood-voor-ellendigen-week-number-v1';
   if (!toggle || !label) return;
-  try { toggle.checked = localStorage.getItem(storageKey) === 'true'; } catch (_) {}
+  try {
+    const saved = localStorage.getItem(storageKey);
+    toggle.checked = saved === null ? true : saved === 'true';
+  } catch (_) { toggle.checked = true; }
   function apply() {
     label.classList.toggle('hidden', !toggle.checked);
     const value = document.getElementById('selectedDate')?.value;
@@ -1551,7 +1848,12 @@ prayerTimeInputIds.forEach(id => $(id).addEventListener('change', savePrayerTime
 $('selectedDate').value = dateValue(amsterdamParts());
 updateDisplay();
 setInterval(() => {
-  if (manualSession === null) updateDisplay();
+  if (manualSession === null) {
+    updateDisplay();
+  } else {
+    const selected = $('selectedDate').value;
+    if (selected) renderChristianPrayers(dateFromValue(selected));
+  }
 }, 60 * 1000);
 
 
@@ -1563,10 +1865,12 @@ setInterval(() => {
   const orderBox = document.getElementById('sectionOrder');
   const sectionLabels = {
     'section-catechism': 'Heidelbergse Catechismus',
+    'section-prayers': 'Christelijke gebeden',
     'section-psalms': 'Psalmen',
     'section-hymn': 'Psalmberijming 1773',
     'section-gospels': 'De vier evangeliën in zes maanden',
-    'section-brotherhood': 'Brotherhood gebedsrooster'
+    'section-brotherhood': 'Brotherhood gebedsrooster',
+    'section-creeds': 'Belijdenissen'
   };
 
   function readStorage(key) {
@@ -1578,15 +1882,29 @@ setInterval(() => {
     catch (_) { /* De leesroosters blijven bruikbaar als opslag niet beschikbaar is. */ }
   }
 
-  // Restore the saved order, retaining newly added sections if an older order exists.
+  // The initial order is prayers, catechism, psalms, gospels, Brotherhood,
+  // Psalmberijming 1773, and finally the creeds. A manually saved order wins.
+  const defaultOrder = [
+    'section-prayers',
+    'section-catechism',
+    'section-psalms',
+    'section-gospels',
+    'section-brotherhood',
+    'section-hymn',
+    'section-creeds'
+  ];
   const savedOrder = readStorage(orderStorageKey);
-  if (container && Array.isArray(savedOrder.order)) {
-    const byId = new Map(Array.from(container.children).map(node => [node.id, node]));
-    savedOrder.order.forEach(id => {
-      const node = byId.get(id);
-      if (node) container.appendChild(node);
-    });
-    Array.from(container.children).forEach(node => container.appendChild(node));
+  if (container) {
+    const originalNodes = Array.from(container.children);
+    const byId = new Map(originalNodes.map(node => [node.id, node]));
+    const requestedIds = Array.isArray(savedOrder.order) ? savedOrder.order : defaultOrder;
+    const orderedIds = requestedIds.filter(id => byId.has(id));
+    if (Array.isArray(savedOrder.order) && byId.has('section-prayers') && !orderedIds.includes('section-prayers')) {
+      orderedIds.unshift('section-prayers');
+    }
+    const orderedSet = new Set(orderedIds);
+    const remainingIds = originalNodes.map(node => node.id).filter(id => !orderedSet.has(id));
+    [...orderedIds, ...remainingIds].forEach(id => container.appendChild(byId.get(id)));
   }
 
   // Restore and persist visibility preferences.
@@ -1672,6 +1990,107 @@ setInterval(() => {
   renderOrderControls();
 })();
 
+// Instellingen voor de drie christelijke gebeden. De bovenste checkbox schakelt
+// alle drie tegelijk; de afzonderlijke gebeden kunnen ook apart worden ingesteld.
+(function setupChristianPrayerToggles() {
+  const storageKey = 'brood-voor-ellendigen-christian-prayers-v1';
+  const group = $('christianPrayersToggle');
+  const suboptions = $('christianPrayerSuboptions');
+  const toggles = {
+    morning: $('morningPrayerToggle'),
+    evening: $('eveningPrayerToggle'),
+    sunday: $('sundayPrayerToggle')
+  };
+  if (!group || Object.values(toggles).some(toggle => !toggle)) return;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    Object.entries(toggles).forEach(([name, toggle]) => {
+      if (typeof saved[name] === 'boolean') toggle.checked = saved[name];
+    });
+  } catch (_) {}
+
+  function save() {
+    const values = Object.fromEntries(Object.entries(toggles).map(([name, toggle]) => [name, toggle.checked]));
+    try { localStorage.setItem(storageKey, JSON.stringify(values)); } catch (_) {}
+    syncGroup();
+    const selected = $('selectedDate')?.value;
+    if (selected) renderChristianPrayers(dateFromValue(selected));
+  }
+
+  function syncGroup() {
+    const values = Object.values(toggles).map(toggle => toggle.checked);
+    const enabledCount = values.filter(Boolean).length;
+    group.checked = enabledCount === values.length;
+    group.indeterminate = enabledCount > 0 && enabledCount < values.length;
+    group.setAttribute('aria-checked', group.indeterminate ? 'mixed' : String(group.checked));
+    // Hide the individual prayer options when the entire prayer group is off.
+    if (suboptions) {
+      suboptions.classList.toggle('hidden', enabledCount === 0);
+      suboptions.setAttribute('aria-hidden', String(enabledCount === 0));
+    }
+  }
+
+  group.addEventListener('change', () => {
+    Object.values(toggles).forEach(toggle => { toggle.checked = group.checked; });
+    save();
+  });
+  Object.values(toggles).forEach(toggle => toggle.addEventListener('change', save));
+  syncGroup();
+  const selected = $('selectedDate')?.value;
+  if (selected) renderChristianPrayers(dateFromValue(selected));
+})();
+
+// Instellingen voor de drie geloofsbelijdenissen. De hoofdschakelaar zet ze
+// gezamenlijk aan of uit; de afzonderlijke belijdenissen blijven apart instelbaar.
+(function setupCreedToggles() {
+  const storageKey = 'brood-voor-ellendigen-creeds-v1';
+  const group = $('creedsToggle');
+  const suboptions = $('creedsSuboptions');
+  const toggles = {
+    apostolic: $('apostolicCreedToggle'),
+    nicene: $('niceneCreedToggle'),
+    athanasian: $('athanasianCreedToggle')
+  };
+  if (!group || Object.values(toggles).some(toggle => !toggle)) return;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    Object.entries(toggles).forEach(([name, toggle]) => {
+      if (typeof saved[name] === 'boolean') toggle.checked = saved[name];
+    });
+  } catch (_) {}
+
+  function syncGroup() {
+    const values = Object.values(toggles).map(toggle => toggle.checked);
+    const enabledCount = values.filter(Boolean).length;
+    group.checked = enabledCount === values.length;
+    group.indeterminate = enabledCount > 0 && enabledCount < values.length;
+    group.setAttribute('aria-checked', group.indeterminate ? 'mixed' : String(group.checked));
+    if (suboptions) {
+      suboptions.classList.toggle('hidden', enabledCount === 0);
+      suboptions.setAttribute('aria-hidden', String(enabledCount === 0));
+    }
+  }
+
+  function save() {
+    const values = Object.fromEntries(Object.entries(toggles).map(([name, toggle]) => [name, toggle.checked]));
+    try { localStorage.setItem(storageKey, JSON.stringify(values)); } catch (_) {}
+    syncGroup();
+    const selected = $('selectedDate')?.value;
+    if (selected) renderCreeds(dateFromValue(selected));
+  }
+
+  group.addEventListener('change', () => {
+    Object.values(toggles).forEach(toggle => { toggle.checked = group.checked; });
+    save();
+  });
+  Object.values(toggles).forEach(toggle => toggle.addEventListener('change', save));
+  syncGroup();
+  const selected = $('selectedDate')?.value;
+  if (selected) renderCreeds(dateFromValue(selected));
+})();
+
 // Load the two complete standalone reading applications in isolated frames.
 // The embedded readers share the top-level date and the Brotherhood prayer-time settings.
 (function loadEmbeddedReadingApps() {
@@ -1719,7 +2138,10 @@ setInterval(() => {
   const gloriaToggle = document.getElementById('gloriaPatriToggle');
   const gloriaStorageKey = 'brood-voor-ellendigen-gloria-patri-v1';
   if (gloriaToggle) {
-    try { gloriaToggle.checked = localStorage.getItem(gloriaStorageKey) === 'true'; } catch (_) {}
+    try {
+      const saved = localStorage.getItem(gloriaStorageKey);
+      gloriaToggle.checked = saved === null ? true : saved === 'true';
+    } catch (_) { gloriaToggle.checked = true; }
     gloriaToggle.addEventListener('change', () => {
       try { localStorage.setItem(gloriaStorageKey, String(gloriaToggle.checked)); } catch (_) {}
       if (typeof updateDisplay === 'function') updateDisplay();
@@ -1777,6 +2199,39 @@ setInterval(() => {
   document.getElementById('selectedDate')?.addEventListener('change', syncReformationDayWindow);
   ['previousDay', 'nextDay', 'todayButton'].forEach(id => {
     document.getElementById(id)?.addEventListener('click', () => setTimeout(syncReformationDayWindow, 0));
+  });
+})();
+
+// Herstel alle voorkeuren van deze website naar de ingebouwde standaardwaarden.
+(function setupDefaultSettingsReset() {
+  const button = document.getElementById('resetDefaultSettingsButton');
+  if (!button) return;
+  const preferenceKeys = [
+    'brood-voor-ellendigen-church-service-v1',
+    'brood-voor-ellendigen-church-location-v1',
+    'brood-voor-ellendigen-church-ical-url-v1',
+    'brood-voor-ellendigen-prayer-times-v1',
+    'brood-voor-ellendigen-liturgical-day-v1',
+    'brood-voor-ellendigen-week-number-v1',
+    'brood-voor-ellendigen-holiday-decorations-v1',
+    'brood-voor-ellendigen-reading-font-scale-v1',
+    'brood-voor-ellendigen-dark-mode-v1',
+    'dagelijks-leesrooster-section-visibility-v2',
+    'dagelijks-leesrooster-section-order-v1',
+    'brood-voor-ellendigen-christian-prayers-v1',
+    'brood-voor-ellendigen-creeds-v1',
+    'brood-voor-ellendigen-gloria-patri-v1'
+  ];
+  button.addEventListener('click', () => {
+    const confirmed = window.confirm('Alle persoonlijke instellingen worden teruggezet naar de standaardinstellingen. Doorgaan?');
+    if (!confirmed) return;
+    try {
+      preferenceKeys.forEach(key => localStorage.removeItem(key));
+    } catch (_) {
+      window.alert('De instellingen konden niet worden teruggezet. Controleer of lokale opslag in deze browser is toegestaan.');
+      return;
+    }
+    window.location.reload();
   });
 })();
 </script>
