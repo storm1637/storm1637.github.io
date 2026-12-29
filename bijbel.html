@@ -59,9 +59,32 @@ body.dark-mode .auth-action.primary{background:var(--accent);color:#10170f;borde
 .chapter-btn.read{background:#557d4e!important;border-color:#557d4e!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .chapter-btn.read::after{content:" ✓";font-size:9px}
 body.dark-mode .chapter-btn.read{background:#638d5a!important;border-color:#8eb184!important;color:#fff!important}
-.progress-summary{margin-left:auto;color:var(--muted);font:12px Arial,sans-serif;white-space:nowrap}
 .book-card h3{overflow-wrap:anywhere}
-@media(max-width:650px){.auth-panel{align-items:stretch;padding:8px;gap:7px}.auth-fields{min-width:100%;}.auth-fields input{flex:1;width:calc(50% - 5px);min-width:0}.auth-actions{width:100%}.auth-action{flex:1}.progress-summary{margin-left:0;width:100%}.auth-message{font-size:11px}}
+@media(max-width:650px){.auth-panel{align-items:stretch;padding:8px;gap:7px}.auth-fields{min-width:100%;}.auth-fields input{flex:1;width:calc(50% - 5px);min-width:0}.auth-actions{width:100%}.auth-action{flex:1}.auth-message{font-size:11px}}
+
+/* Woordgewogen voortgang en boekacties */
+.account-status{font:12px Arial,sans-serif;color:var(--accent-dark);font-weight:700;white-space:nowrap}
+.danger-action{border-color:#b86b5f!important;color:#9d4036!important}
+.danger-action:hover{background:#f8e9e5!important;border-color:#9d4036!important}
+.progress-panel{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);box-shadow:none}
+.progress-panel-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.progress-panel-title{font:600 13px Arial,sans-serif;color:var(--ink)}
+.apoc-toggle{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font:12px Arial,sans-serif;cursor:pointer;user-select:none}
+.apoc-toggle input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+.progress-track{height:12px;border-radius:999px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.progress-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--accent),#8ba982);transition:width .25s ease}
+.progress-panel-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;color:var(--muted);font:11px Arial,sans-serif}
+.progress-panel-bottom strong{color:var(--accent-dark);font-size:13px}
+.apoc-section[hidden]{display:none!important}
+.book-card{position:relative}
+.book-title-area{grid-column:1;grid-row:1;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:5px;min-width:0}
+.book-title-area h3{margin:0;min-width:0;flex:1;font-size:13px;font-weight:normal;line-height:1.16;overflow-wrap:anywhere}
+.book-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 16px;width:16px;height:16px;min-width:16px;padding:0;border:1px solid #aeb8a7;background:var(--card);color:white;border-radius:3px;font:11px/1 Arial,sans-serif;font-weight:bold;cursor:pointer;white-space:nowrap;box-sizing:border-box}
+.book-toggle:hover{border-color:var(--accent);background:var(--soft)}
+.book-toggle.complete{background:var(--accent);border-color:var(--accent);color:white}
+.chapter-btn.read{background:#638d5a!important;border-color:#8eb184!important;color:#fff!important}
+@media(max-width:650px){.progress-panel{padding:8px}.progress-panel-top{align-items:flex-start;flex-direction:column;gap:6px}.progress-panel-bottom{font-size:10px}.book-title-area h3{font-size:11px}.book-toggle{flex-basis:15px;width:15px;height:15px;min-width:15px;font-size:10px}.book-card{grid-template-columns:clamp(82px,30vw,112px) minmax(0,1fr)}}
+
 </style>
 </head>
 <body>
@@ -82,15 +105,29 @@ body.dark-mode .chapter-btn.read{background:#638d5a!important;border-color:#8eb1
     <button class="auth-action" id="authModeToggle" type="button">Account aanmaken</button>
   </div>
   <div class="auth-actions" id="loggedInActions" hidden>
+    <button class="auth-action danger-action" id="resetProgress" type="button">Voortgang resetten</button>
     <button class="auth-action" id="signOut" type="button">Uitloggen</button>
   </div>
-  <div class="progress-summary" id="progressSummary">Niet ingelogd</div>
+  <div class="account-status" id="accountStatus" role="status">Niet ingelogd</div>
   <p class="auth-message" id="authMessage" role="status">Maak een account aan of log in om je leesvoortgang op te slaan. Let op: zonder e-mailadres kan een vergeten wachtwoord niet via e-mail worden hersteld; bewaar het zorgvuldig.</p>
 </section>
 <div class="toolbar">
   <div class="search-wrap"><span class="search-icon">⌕</span><input id="search" type="search" placeholder="Zoek een Bijbelboek of hoofdstuk…" autocomplete="off" aria-label="Zoek een Bijbelboek of hoofdstuk"></div>
   <button id="themeToggle" type="button" aria-pressed="false">Donkere modus</button>
 </div>
+<section class="progress-panel" aria-label="Bijbelleesvoortgang">
+  <div class="progress-panel-top">
+    <div class="progress-panel-title">Leesvoortgang</div>
+    <label class="apoc-toggle" for="showApocrypha"><input id="showApocrypha" type="checkbox"> Apocriefe boeken tonen en meetellen</label>
+  </div>
+  <div class="progress-track" role="progressbar" aria-label="Voortgang op basis van gelezen woorden" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-panel-bottom">
+    <strong id="progressPercent">0%</strong>
+    <span id="progressWords">Log in om je persoonlijke voortgang te bekijken.</span>
+  </div>
+</section>
 <div class="layout">
 <section class="catalog" aria-label="Overzicht van alle Bijbelhoofdstukken">
   <div class="testament-heading"><h2>Oude Testament</h2><div class="rule"></div></div>
@@ -111,6 +148,7 @@ const SUPABASE_URL = "https://culyncnthbtozacwqwub.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_A6bJHLeGlUGBOtzyIUB_og_5c2FVhFw";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const BOOKS = {"old":[{"id":"b01","name":"Genesis","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50"]},{"id":"b02","name":"Exodus","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40"]},{"id":"b03","name":"Leviticus","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27"]},{"id":"b04","name":"Numeri","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36"]},{"id":"b05","name":"Deuteronomium","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34"]},{"id":"b06","name":"Jozua","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24"]},{"id":"b07","name":"Richteren","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21"]},{"id":"b08","name":"Ruth","testament":"old","chapters":["1","2","3","4"]},{"id":"b09","name":"1 Samuel","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"]},{"id":"b10","name":"2 Samuel","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24"]},{"id":"b11","name":"1 Koningen","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22"]},{"id":"b12","name":"2 Koningen","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25"]},{"id":"b13","name":"1 Kronieken","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29"]},{"id":"b14","name":"2 Kronieken","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36"]},{"id":"b15","name":"Ezra","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10"]},{"id":"b16","name":"Nehemia","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13"]},{"id":"b17","name":"Esther","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10"]},{"id":"b18","name":"Job","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42"]},{"id":"b19","name":"Psalmen","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","65","66","67","68","69","70","71","72","73","74","75","76","77","78","79","80","81","82","83","84","85","86","87","88","89","90","91","92","93","94","95","96","97","98","99","100","101","102","103","104","105","106","107","108","109","110","111","112","113","114","115","116","117","118","119","120","121","122","123","124","125","126","127","128","129","130","131","132","133","134","135","136","137","138","139","140","141","142","143","144","145","146","147","148","149","150"]},{"id":"b20","name":"Spreuken","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"]},{"id":"b21","name":"Prediker","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12"]},{"id":"b22","name":"Hooglied","testament":"old","chapters":["1","2","3","4","5","6","7","8"]},{"id":"b23","name":"Jesaja","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","65","66"]},{"id":"b24","name":"Jeremia","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52"]},{"id":"b25","name":"Klaagliederen","testament":"old","chapters":["1","2","3","4","5"]},{"id":"b26","name":"Ezechiël","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48"]},{"id":"b27","name":"Daniël","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12"]},{"id":"b28","name":"Hosea","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]},{"id":"b29","name":"Joël","testament":"old","chapters":["1","2","3"]},{"id":"b30","name":"Amos","testament":"old","chapters":["1","2","3","4","5","6","7","8","9"]},{"id":"b31","name":"Obadja","testament":"old","chapters":["1"]},{"id":"b32","name":"Jona","testament":"old","chapters":["1","2","3","4"]},{"id":"b33","name":"Micha","testament":"old","chapters":["1","2","3","4","5","6","7"]},{"id":"b34","name":"Nahum","testament":"old","chapters":["1","2","3"]},{"id":"b35","name":"Habakuk","testament":"old","chapters":["1","2","3"]},{"id":"b36","name":"Zefanja","testament":"old","chapters":["1","2","3"]},{"id":"b37","name":"Haggaï","testament":"old","chapters":["1","2"]},{"id":"b38","name":"Zacharia","testament":"old","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]},{"id":"b39","name":"Maleachi","testament":"old","chapters":["1","2","3","4"]}],"apocrypha":[{"id":"judith","name":"Judith","testament":"apoc","chapters":[{"label":"1","title":"De stad Ekbatana. - Nebudkadnezars overwinning en hoogmoed."},{"label":"2","title":"Veldtocht van Holofernes."},{"label":"3","title":"Holofernes onderwerpt vele koninkrijken."},{"label":"4","title":"Israël bereidt zich tot den strijd en doet boete."},{"label":"5","title":""},{"label":"6","title":"Achior wordt naar Bethulië gebracht."},{"label":"7","title":"Belegering van de stad Bethulië."},{"label":"8","title":"Judith geeft aan de oudsten van Israël een goeden raad."},{"label":"9","title":"Het gebed van Judith."},{"label":"10","title":"Judith gaat in de tent van Holofernes."},{"label":"11","title":"Gesprek van Judith met Holofernes."},{"label":"12","title":"Holofernes biedt Judith een feestmaal aan. - Zijne dronkenschap."},{"label":"13","title":"Judith doodt Holofernes en dankt God met haar volk."},{"label":"14","title":"De Israëlieten vallen op Judith's raad de Assyriërs aan."},{"label":"15","title":"Nederlaag en vlucht der Assyriërs. - Vreugde bij de Joden."},{"label":"16","title":"De zegezang van Judith en haar verder leven."}]},{"id":"wijsheid","name":"De wijsheid van Salomo","testament":"apoc","chapters":[{"label":"1","title":"Gerechtigheid in woord en daad is de weg der wijsheid."},{"label":"2","title":"De goddeloozen meenen, dat met den dood alles uit is en vervolgen den rechtvaardige."},{"label":"3","title":"Ongelijke toestand van den goddelooze aan deze en aan gene zijde van het graf."},{"label":"4","title":"De kinderen der echtbrekers. – Het vroegtijdige sterven der godvruchtigen is geen ongeluk. – Het einde der goddeloozen."},{"label":"5","title":"Het berouw der goddeloozen op den dag des oordeels komt te laat."},{"label":"6","title":"Vermaning aan de vorsten en rechters om naar gerechtigheid en wijsheid te streven."},{"label":"7","title":"Waarde en gevolgen der wijsheid."},{"label":"8","title":"Het nut en de vrucht der wijsheid."},{"label":"9","title":"Gebed tot God om wijsheid."},{"label":"10","title":"Zegeningen der wijsheid. — Van Adam tot Mozes."},{"label":"11","title":"Vervolg. — Israëlieten en Egyptenaren."},{"label":"12","title":"Vervolg. — De Kanaänieten en het volk Gods."},{"label":"13","title":"Dwaasheid der afgoderij."},{"label":"14","title":"Vervolg."},{"label":"15","title":"Zaligheid der ware Godskennis. — Verdere schildering der afgodendienaars."},{"label":"16","title":"Onderscheid tusschen Egyptenaren en Israëlieten."},{"label":"17","title":"Beschrijving van de Egyptische duisternis."},{"label":"18","title":"Israël wordt beschermd en gespaard."},{"label":"19","title":"Ondergang der Egyptenaren; bescherming van Gods volk."}]},{"id":"tobia","name":"Tobia","testament":"apoc","chapters":[{"label":"1","title":"De godsvrucht van den ouden Tobia. — Hij vlucht voor Sanherib."},{"label":"2","title":"Tobía wordt blind en toont tegenover zijn vrouw en zijn vrienden zijne godsvrucht."},{"label":"3","title":"Het gebed van den ouden Tobía te Ninevé en de beleedigde Sara te Ekbatana."},{"label":"4","title":"Het afscheidswoord van den ouden Tobia aan zijne zoon."},{"label":"5","title":"Een engel begeleidt den jongen Tobía naar Medië."},{"label":"6","title":"Tobía vangt een wonderbaren visch."},{"label":"7","title":"De jonge Tobía huwt Sara."},{"label":"8","title":"Een godvruchtig begin van Tobía's en Sara's huwelijk."},{"label":"9","title":"Gabael betaalt zijn schuld aan Tobía en komt op diens bruiloft."},{"label":"10","title":"De jonge Tobía keert tot zijn bezorgde ouders terug."},{"label":"11","title":"De blijde ontvangst van den jongen Tobía. — Hij geneest de blindheid van zijnen vader."},{"label":"12","title":"De begeleider van den jongen Tobía maakt zich bekend als de Engel Rafaël en verdwijnt."},{"label":"13","title":"Lofzang van den ouden Tobía."},{"label":"14","title":"Het einde van den ouden en den jongen Tobía."}]},{"id":"sirach","name":"Jezus Sirach","testament":"apoc","chapters":[{"label":"1","title":"Roem der wijsheid en der godsvrucht."},{"label":"2","title":"Vermaning tot geduld in droefenis."},{"label":"3","title":"Over de gehoorzaamheid aan de ouders en den echten ootmoed."},{"label":"4","title":"Vermaning tot liefdadigheid. — Hooge waarde der wijsheid. — Echte en valsche schaamte."},{"label":"5","title":"Waarschuwing tegen valsche gerustheid en tegen onvoorzichtigheid bij het spreken."},{"label":"6","title":"Hoe men met vrienden moet omgaan. Vermaning om naar de wijsheid te streven."},{"label":"7","title":"Waarschuwing voor ongerechtigheid en voor het jagen naar macht en aanzien. Allerlei nuttige levensregelen."},{"label":"8","title":"Hoe men zich verstandig en rechtschapen jegens anderen gedraagt."},{"label":"9","title":"Vermaning tot voorzichtigheid in den omgang met vrouwen en vrienden."},{"label":"10","title":"Lof van de wijze regenten. — Waarschuwing voor trots en overmoed."},{"label":"11","title":"Ootmoed voor God en voorzichtigheid tegenover menschen brengt geluk."},{"label":"12","title":"Vermaning tot barmhartigheid jegens den behoeftige en voorzichtigheid tegenover den vijand."},{"label":"13","title":"Verstandig gedrag tegenover rijken en voornamen."},{"label":"14","title":"Waarschuwing voor gierigheid."},{"label":"15","title":"Het nut der wijsheid — De oorzaak der zonde."},{"label":"16","title":"Verdriet over ondeugende kinderen. — Rechtvaardigheid Gods."},{"label":"17","title":"Gods werken in de schepping en regeering der wereld. — Vermaning tot boete."},{"label":"18","title":"Gods onbegrijpelijke barmhartigheid. — Over liefdadigheid, tijdige boete en behoedzaamheid."},{"label":"19","title":"Waarschuwing voor uitspattingen, gezwets en arglistigheid."},{"label":"20","title":"Vermaning om de tong verstandig te gebruiken."},{"label":"21","title":"Waarschuwing voor de zonde. — Het verschil tusschen wijzen en dwazen."},{"label":"22","title":"De schade van ondeugende kinderen. — De dwaasheid der onverstandigen. — Over den omgang met vrienden."},{"label":"23","title":"Gebed en waarschuwing voor het lichtzinnige zweren en de ontucht."},{"label":"24","title":"Lof der wijsheid en der Heilige Schrift."},{"label":"25","title":"Lof der wijsheid, der eendracht en der godsvrucht.Schildering van een booze vrouw."},{"label":"26","title":"De booze en deugdzame vrouw."},{"label":"27","title":"Verschillende raadgevingen voor het dagelijksch leven."},{"label":"28","title":"Waarschuwing voor wraakzucht, voor twist en laster."},{"label":"29","title":"Over het leenen en borgspreken."},{"label":"30","title":"Aanbeveling van goede tucht over kinderen. — Zegen der gezondheid."},{"label":"31","title":"Gevaar van de gierigheid. — Waarschuwing voor onmatigheid."},{"label":"32","title":"Voorschriften aangaande bescheidenheid en godsvrucht."},{"label":"33","title":"Over Gods wonderbare wegen. — Regels voor het huiselijk leven."},{"label":"34","title":"Vertrouw niet op droomen en valsche offers, maar vertrouw op God."},{"label":"35","title":"Over Gode welbehagelijke offers. — Verhooring van het gebed."},{"label":"36","title":"Gebed van Gods volk om hulp. — Lof van de goede huisvrouw."},{"label":"37","title":"Waarschuwing voor valsche vrienden en raadgevers. — Vermaning tot matigheid."},{"label":"38","title":"Hoe zich te gedragen in gezondheid, ziekte en bij sterfgevallen. — Over der handenarbeid."},{"label":"39","title":"Over de Schriftgeleerden. — Vermaning tot verheerlijking Gods."},{"label":"40","title":"Klacht over 's menschen ellende. — Beteekenis der aardsche goederen. — Over bedelarij."},{"label":"41","title":"Vrees voor den dood. — Vloek der goddeloozen. — Valsche en loffelijke schaamte."},{"label":"42","title":"Over vrouwen en dochters."},{"label":"43","title":""},{"label":"44","title":"Lof van de aartsvaders: Henoch, Noach, Abraham, Izaäk en Jakob."},{"label":"45","title":"Van Mozes, Aäron en Pinehas."},{"label":"46","title":"Van Jozua en Kaleb, de richters en Samuel."},{"label":"47","title":"Van de koningen David, Salomo, Rehabeam en Jerobeam."},{"label":"48","title":"Van Elia, Elisa, koning Hizkia en Jesaia."},{"label":"49","title":"Van Jozia en de koningin van Juda, verschillende profeten, beroemde mannen en aartsvaders."},{"label":"50","title":"Gebed en slotvermaning."},{"label":"51","title":"Gebed en slotvermaning."}]},{"id":"baruch","name":"Baruch","testament":"apoc","chapters":[{"label":"1","title":"Schrijven der Joden te Babel aan hunne broeders te Jeruzalem. Vermaning tot boete."},{"label":"2","title":"Boetgebed van het Joodsche volk."},{"label":"3","title":"Voortzetting van het boetgebed. — Vermaning aan Israël om goddelijke wijsheid te zoeken."},{"label":"4","title":"Vervolg. — Klacht van Jeruzalem over het ongeluk van het volk Israël. Hoop op verlossing van de vijanden."},{"label":"5","title":"Opwekking van Jeruzalem tot vreugde over den terugkeer van het volk."},{"label":"6","title":"Waarschuwing voor afgoderij aan de gevangenen te Babel."}]},{"id":"1-makkabeeen","name":"1 Makkabeeën","testament":"apoc","chapters":[{"label":"1","title":"De goddeloosheid en dwingelandij van Antiochus Epifanes."},{"label":"2","title":"De ijver van den priester Mattathias. — Vlucht der vrome Joden. — Vermaning van den stervenden Mattathias aan zijne zonen."},{"label":"3","title":"Judas Makkabeüs verslaat Apollonius. — Antiochus maakt voorbereidingen tot een oorlog met de Joden."},{"label":"4","title":"Judas verslaat Gorgias en Lysias, reinigt den tempel en stelt het feest der Tempelwijding in."},{"label":"5","title":"Judas verslaat de heidenen rondom. Nederlaag der Joden onder Jozef en Azarja."},{"label":"6","title":"Antiochus Epifanes sterft van hartzeer over zijne zonden aan Israël bedreven. Zijn zoon beoorloogt Judas, maar moet vrede sluiten en schenkt den Joden godsdienstvrijheid."},{"label":"7","title":"Veranderingen in het Syrische rijk. — Alcimus wordt hoogepriester. — Judas verslaat Nicanor."},{"label":"8","title":"Het verbond van Judas met de Romeinen."},{"label":"9","title":"Judas sneuvelt in den strijd tegen de Syriërs. — Zijn broeder Jonathan volgt hem op. — Alcimus sterft. — Mislukte veldtocht van Bacchides."},{"label":"10","title":"Alexander en Demetrius, twee mededingers naar de kroon van Syrië, zoeken de vriendschap van Jonathan. Deze houdt het met Alexander en wordt hoogepriester en landvoogd."},{"label":"11","title":"Ptolemeüs strijdt tegen zijn schoonzoon Alexander. — Demetrius wordt koning en bevestigt Jonathan. — Voor- en tegenspoed."},{"label":"12","title":"Jonathan zendt gezanten naar de Romeinen en Spartanen. — Hijversterkt Jeruzalem en andere steden. — Tryfon neemt hem door list gevangen."},{"label":"13","title":"Simon wordt de opvolger van zijn broeder Jonathan. — Deze wordt met zijne zonen door Tryfon gedood. — Simon sluit met Demetrius een verbond en maakt zich onafhankelijk."},{"label":"14","title":"Vrede in lsraël onder de regeering van Simon als hoogepriester."},{"label":"15","title":"Verbond van Antiochus van Syrië met de Joden en hunne vriendschap met de Romeinen. Trouweloosheid van Antiochus."},{"label":"16","title":"De Syriërs worden verslagen door de zonen van Simon. — Deze wordt met twee zonen door zijn schoonzoon Ptolemeüs vermoord."}]},{"id":"2-makkabeeen","name":"2 Makkabeeën","testament":"apoc","chapters":[{"label":"1","title":"Twee brieven van de Joden te Jeruzalem aan hunne broeders in Egypte over de tempelwijding en het vinden van het heilige vuur."},{"label":"2","title":"Jeremia verbergt de ark des verbonds. — Aanhaling van oude geschriften."},{"label":"3","title":"De schat in den tempel wordt tegen Heliodorus wonderbaar beschermd."},{"label":"4","title":"De hoogepriester Onias, Jason en Menelaus. — Invoering van Grieksche zeden. — Onlusten te Jeruzalem."},{"label":"5","title":"Antiochus neemt Jeruzalem in en plundert den tempel."},{"label":"6","title":"Verontreiniging van den tempel. — De marteldood van Eleazer."},{"label":"7","title":"Marteldood van zeven broeders en van hunne moeder."},{"label":"8","title":"Judas overwint Nicanor."},{"label":"9","title":"Vreeselijk einde van Antiochus."},{"label":"10","title":"Reiniging van den tempel. — Judas Makkabeüs overwint de Edomieten en Timotheüs."},{"label":"11","title":"Judas overwint Lysias.– Antiochus sluit vrede met de Joden. — De Romeinen als bemiddelaars."},{"label":"12","title":"Judas neemt verscheidene steden in en overwint de Arabieren. — Zoenoffer voor de gesneuvelden."},{"label":"13","title":"Judas verslaat Antiochus Eupator. — Deze sluit vrede."},{"label":"14","title":"Alcimus en koning Demetrius. — Nicanors trouweloosheid. — Dood van Rhazis."},{"label":"15","title":"Groote overwinning van Judas over Nicanor. — Deze sneuvelt. — Einde van het boek."}]},{"id":"ester-toevoegsels","name":"Toevoegsels op Ester","testament":"apoc","chapters":[{"label":"1","title":"Artaxerxes' bloedbevel."},{"label":"2","title":"Mordechai's gebed."},{"label":"3","title":"Gebed vau koningin Ester."},{"label":"4","title":"Ester gaat tot den koning."},{"label":"5","title":"Artaxerxes trekt zijn bevel tegen de Joden in."},{"label":"6","title":"De droom van Mordechai."},{"label":"7","title":"Uitlegging van den droom: Israël wordt gered."},{"label":"Onderschrift","title":"Onderschrift van het boek Ester in de Grieksche vertaling. In het vierde jaar enz. (hoofdst. 5 oud.)"}]},{"id":"susanna","name":"Susanna en Daniël","testament":"apoc","chapters":[{"label":"1","title":""}]},{"id":"bel-en-draak","name":"Bel en de Draak","testament":"apoc","chapters":[{"label":"1","title":""}]},{"id":"azarja","name":"Gebed van Azarja en gezang der drie mannen","testament":"apoc","chapters":[{"label":"1","title":""}]},{"id":"manasse","name":"Gebed van Manasse","testament":"apoc","chapters":[{"label":"1","title":""}]}],"new":[{"id":"b40","name":"Mattheüs","testament":"new","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28"]},{"id":"b41","name":"Markus","testament":"new","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]},{"id":"b42","name":"Lukas","testament":"new","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24"]},{"id":"b43","name":"Johannes","testament":"new","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21"]},{"id":"b44","name":"Handelingen","testament":"new","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28"]},{"id":"b45","name":"Romeinen","testament":"new","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]},{"id":"b46","name":"1 Korinthe","testament":"new","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]},{"id":"b47","name":"2 Korinthe","testament":"new","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13"]},{"id":"b48","name":"Galaten","testament":"new","chapters":["1","2","3","4","5","6"]},{"id":"b49","name":"Efeze","testament":"new","chapters":["1","2","3","4","5","6"]},{"id":"b50","name":"Filippenzen","testament":"new","chapters":["1","2","3","4"]},{"id":"b51","name":"Kolossenzen","testament":"new","chapters":["1","2","3","4"]},{"id":"b52","name":"1 Thessalonicenzen","testament":"new","chapters":["1","2","3","4","5"]},{"id":"b53","name":"2 Thessalonicenzen","testament":"new","chapters":["1","2","3"]},{"id":"b54","name":"1 Timotheüs","testament":"new","chapters":["1","2","3","4","5","6"]},{"id":"b55","name":"2 Timotheüs","testament":"new","chapters":["1","2","3","4"]},{"id":"b56","name":"Titus","testament":"new","chapters":["1","2","3"]},{"id":"b57","name":"Filemon","testament":"new","chapters":["1"]},{"id":"b58","name":"Hebreeën","testament":"new","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13"]},{"id":"b59","name":"Jakobus","testament":"new","chapters":["1","2","3","4","5"]},{"id":"b60","name":"1 Petrus","testament":"new","chapters":["1","2","3","4","5"]},{"id":"b61","name":"2 Petrus","testament":"new","chapters":["1","2","3"]},{"id":"b62","name":"1 Johannes","testament":"new","chapters":["1","2","3","4","5"]},{"id":"b63","name":"2 Johannes","testament":"new","chapters":["1"]},{"id":"b64","name":"3 Johannes","testament":"new","chapters":["1"]},{"id":"b65","name":"Judas","testament":"new","chapters":["1"]},{"id":"b66","name":"Openbaring","testament":"new","chapters":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22"]}]};
+const WORD_COUNTS = {"b01:1":782,"b01:2":633,"b01:3":686,"b01:4":595,"b01:5":501,"b01:6":563,"b01:7":582,"b01:8":575,"b01:9":656,"b01:10":488,"b01:11":601,"b01:12":520,"b01:13":432,"b01:14":607,"b01:15":456,"b01:16":415,"b01:17":675,"b01:18":834,"b01:19":1100,"b01:20":502,"b01:21":731,"b01:22":601,"b01:23":495,"b01:24":1810,"b01:25":703,"b01:26":875,"b01:27":1252,"b01:28":603,"b01:29":847,"b01:30":1009,"b01:31":1454,"b01:32":804,"b01:33":514,"b01:34":798,"b01:35":663,"b01:36":856,"b01:37":932,"b01:38":812,"b01:39":657,"b01:40":568,"b01:41":1317,"b01:42":967,"b01:43":957,"b01:44":885,"b01:45":716,"b01:46":757,"b01:47":955,"b01:48":643,"b01:49":734,"b01:50":672,"b02:1":444,"b02:2":646,"b02:3":733,"b02:4":862,"b02:5":628,"b02:6":674,"b02:7":672,"b02:8":898,"b02:9":957,"b02:10":866,"b02:11":297,"b02:12":1398,"b02:13":641,"b02:14":892,"b02:15":678,"b02:16":987,"b02:17":462,"b02:18":701,"b02:19":659,"b02:20":536,"b02:21":873,"b02:22":727,"b02:23":824,"b02:24":473,"b02:25":863,"b02:26":917,"b02:27":530,"b02:28":1154,"b02:29":1300,"b02:30":897,"b02:31":418,"b02:32":1030,"b02:33":695,"b02:34":1023,"b02:35":750,"b02:36":886,"b02:37":650,"b02:38":765,"b02:39":997,"b02:40":820,"b03:1":479,"b03:2":415,"b03:3":459,"b03:4":1102,"b03:5":693,"b03:6":839,"b03:7":910,"b03:8":986,"b03:9":595,"b03:10":622,"b03:11":1104,"b03:12":239,"b03:13":1784,"b03:14":1575,"b03:15":956,"b03:16":1100,"b03:17":525,"b03:18":658,"b03:19":892,"b03:20":845,"b03:21":576,"b03:22":836,"b03:23":1073,"b03:24":531,"b03:25":1501,"b03:26":1253,"b03:27":918,"b04:1":1112,"b04:2":693,"b04:3":1173,"b04:4":1285,"b04:5":913,"b04:6":694,"b04:7":1604,"b04:8":675,"b04:9":673,"b04:10":830,"b04:11":1026,"b04:12":366,"b04:13":727,"b04:14":1189,"b04:15":991,"b04:16":1307,"b04:17":322,"b04:18":1037,"b04:19":674,"b04:20":781,"b04:21":917,"b04:22":1180,"b04:23":737,"b04:24":627,"b04:25":422,"b04:26":1274,"b04:27":624,"b04:28":645,"b04:29":739,"b04:30":508,"b04:31":1183,"b04:32":1048,"b04:33":953,"b04:34":589,"b04:35":915,"b04:36":432,"b05:1":1240,"b05:2":992,"b05:3":813,"b05:4":1484,"b05:5":861,"b05:6":626,"b05:7":837,"b05:8":552,"b05:9":938,"b05:10":593,"b05:11":903,"b05:12":1045,"b05:13":583,"b05:14":681,"b05:15":684,"b05:16":690,"b05:17":690,"b05:18":588,"b05:19":617,"b05:20":636,"b05:21":724,"b05:22":896,"b05:23":668,"b05:24":683,"b05:25":535,"b05:26":686,"b05:27":584,"b05:28":2013,"b05:29":818,"b05:30":664,"b05:31":985,"b05:32":1264,"b05:33":753,"b05:34":315,"b06:1":561,"b06:2":777,"b06:3":569,"b06:4":675,"b06:5":526,"b06:6":883,"b06:7":927,"b06:8":1182,"b06:9":791,"b06:10":1367,"b06:11":694,"b06:12":495,"b06:13":822,"b06:14":495,"b06:15":1031,"b06:16":256,"b06:17":656,"b06:18":757,"b06:19":925,"b06:20":310,"b06:21":952,"b06:22":1325,"b06:23":565,"b06:24":1061,"b07:1":951,"b07:2":669,"b07:3":846,"b07:4":766,"b07:5":719,"b07:6":1253,"b07:7":963,"b07:8":961,"b07:9":1635,"b07:10":468,"b07:11":1230,"b07:12":389,"b07:13":736,"b07:14":711,"b07:15":629,"b07:16":1064,"b07:17":383,"b07:18":1049,"b07:19":1066,"b07:20":1378,"b07:21":756,"b08:1":639,"b08:2":755,"b08:3":507,"b08:4":615,"b09:1":785,"b09:2":1093,"b09:3":576,"b09:4":714,"b09:5":413,"b09:6":709,"b09:7":511,"b09:8":548,"b09:9":953,"b09:10":850,"b09:11":482,"b09:12":781,"b09:13":679,"b09:14":1563,"b09:15":991,"b09:16":701,"b09:17":1709,"b09:18":829,"b09:19":717,"b09:20":1326,"b09:21":490,"b09:22":781,"b09:23":835,"b09:24":685,"b09:25":1466,"b09:26":860,"b09:27":381,"b09:28":827,"b09:29":439,"b09:30":952,"b09:31":359,"b10:1":690,"b10:2":919,"b10:3":1163,"b10:4":428,"b10:5":612,"b10:6":680,"b10:7":868,"b10:8":443,"b10:9":399,"b10:10":596,"b10:11":826,"b10:12":983,"b10:13":1167,"b10:14":1096,"b10:15":1120,"b10:16":710,"b10:17":941,"b10:18":1125,"b10:19":1460,"b10:20":864,"b10:21":746,"b10:22":857,"b10:23":859,"b10:24":816,"b11:1":1502,"b11:2":1512,"b11:3":834,"b11:4":707,"b11:5":510,"b11:6":976,"b11:7":1411,"b11:8":2133,"b11:9":822,"b11:10":817,"b11:11":1192,"b11:12":1031,"b11:13":1117,"b11:14":974,"b11:15":946,"b11:16":1026,"b11:17":687,"b11:18":1372,"b11:19":718,"b11:20":1426,"b11:21":899,"b11:22":1520,"b12:1":647,"b12:2":798,"b12:3":829,"b12:4":1331,"b12:5":987,"b12:6":991,"b12:7":799,"b12:8":970,"b12:9":1211,"b12:10":1166,"b12:11":725,"b12:12":678,"b12:13":768,"b12:14":863,"b12:15":1064,"b12:16":638,"b12:17":1259,"b12:18":1187,"b12:19":1075,"b12:20":640,"b12:21":765,"b12:22":688,"b12:23":1379,"b12:24":565,"b12:25":933,"b13:1":714,"b13:2":864,"b13:3":370,"b13:4":850,"b13:5":676,"b13:6":1286,"b13:7":832,"b13:8":493,"b13:9":945,"b13:10":371,"b13:11":938,"b13:12":938,"b13:13":375,"b13:14":351,"b13:15":698,"b13:16":821,"b13:17":799,"b13:18":409,"b13:19":611,"b13:20":261,"b13:21":876,"b13:22":611,"b13:23":674,"b13:24":547,"b13:25":496,"b13:26":702,"b13:27":814,"b13:28":795,"b13:29":940,"b14:1":510,"b14:2":633,"b14:3":455,"b14:4":556,"b14:5":462,"b14:6":1423,"b14:7":713,"b14:8":509,"b14:9":856,"b14:10":577,"b14:11":485,"b14:12":491,"b14:13":646,"b14:14":440,"b14:15":509,"b14:16":471,"b14:17":430,"b14:18":1054,"b14:19":360,"b14:20":1136,"b14:21":612,"b14:22":459,"b14:23":768,"b14:24":899,"b14:25":940,"b14:26":713,"b14:27":237,"b14:28":864,"b14:29":1097,"b14:30":847,"b14:31":732,"b14:32":1046,"b14:33":760,"b14:34":1167,"b14:35":883,"b14:36":720,"b15:1":343,"b15:2":920,"b15:3":517,"b15:4":732,"b15:5":560,"b15:6":718,"b15:7":815,"b15:8":928,"b15:9":628,"b15:10":888,"b16:1":380,"b16:2":703,"b16:3":820,"b16:4":692,"b16:5":599,"b16:6":586,"b16:7":1076,"b16:8":681,"b16:9":1379,"b16:10":615,"b16:11":762,"b16:12":872,"b16:13":918,"b17:1":725,"b17:2":806,"b17:3":585,"b17:4":538,"b17:5":465,"b17:6":504,"b17:7":359,"b17:8":676,"b17:9":996,"b17:10":89,"b18:1":640,"b18:2":394,"b18:3":407,"b18:4":328,"b18:5":440,"b18:6":467,"b18:7":387,"b18:8":331,"b18:9":535,"b18:10":393,"b18:11":318,"b18:12":409,"b18:13":392,"b18:14":398,"b18:15":546,"b18:16":368,"b18:17":248,"b18:18":325,"b18:19":454,"b18:20":493,"b18:21":520,"b18:22":460,"b18:23":271,"b18:24":461,"b18:25":91,"b18:26":212,"b18:27":370,"b18:28":473,"b18:29":386,"b18:30":513,"b18:31":672,"b18:32":375,"b18:33":510,"b18:34":604,"b18:35":244,"b18:36":526,"b18:37":391,"b18:38":581,"b18:39":604,"b18:40":424,"b18:41":367,"b18:42":426,"b19:1":117,"b19:2":191,"b19:3":136,"b19:4":158,"b19:5":244,"b19:6":166,"b19:7":319,"b19:8":167,"b19:9":350,"b19:10":341,"b19:11":134,"b19:12":143,"b19:13":106,"b19:14":146,"b19:15":99,"b19:16":199,"b19:17":281,"b19:18":885,"b19:19":267,"b19:20":158,"b19:21":235,"b19:22":567,"b19:23":122,"b19:24":174,"b19:25":353,"b19:26":176,"b19:27":316,"b19:28":206,"b19:29":172,"b19:30":216,"b19:31":487,"b19:32":217,"b19:33":309,"b19:34":382,"b19:35":535,"b19:36":218,"b19:37":687,"b19:38":357,"b19:39":275,"b19:40":401,"b19:41":249,"b19:42":281,"b19:43":128,"b19:44":432,"b19:45":335,"b19:46":210,"b19:47":135,"b19:48":233,"b19:49":354,"b19:50":356,"b19:51":338,"b19:52":201,"b19:53":153,"b19:54":139,"b19:55":438,"b19:56":241,"b19:57":239,"b19:58":206,"b19:59":356,"b19:60":247,"b19:61":147,"b19:62":234,"b19:63":205,"b19:64":176,"b19:65":252,"b19:66":320,"b19:67":116,"b19:68":679,"b19:69":658,"b19:70":107,"b19:71":435,"b19:72":368,"b19:73":423,"b19:74":399,"b19:75":169,"b19:76":198,"b19:77":323,"b19:78":1162,"b19:79":257,"b19:80":322,"b19:81":290,"b19:82":114,"b19:83":272,"b19:84":244,"b19:85":215,"b19:86":289,"b19:87":113,"b19:88":305,"b19:89":830,"b19:90":305,"b19:91":278,"b19:92":247,"b19:93":89,"b19:94":337,"b19:95":179,"b19:96":213,"b19:97":190,"b19:98":160,"b19:99":163,"b19:100":75,"b19:101":166,"b19:102":465,"b19:103":321,"b19:104":573,"b19:105":621,"b19:106":751,"b19:107":642,"b19:108":214,"b19:109":523,"b19:110":146,"b19:111":181,"b19:112":183,"b19:113":114,"b19:114":97,"b19:115":262,"b19:116":265,"b19:117":26,"b19:118":458,"b19:119":2393,"b19:120":91,"b19:121":105,"b19:122":127,"b19:123":83,"b19:124":119,"b19:125":98,"b19:126":95,"b19:127":109,"b19:128":95,"b19:129":110,"b19:130":103,"b19:131":69,"b19:132":272,"b19:133":71,"b19:134":48,"b19:135":305,"b19:136":363,"b19:137":165,"b19:138":174,"b19:139":389,"b19:140":241,"b19:141":206,"b19:142":162,"b19:143":244,"b19:144":277,"b19:145":332,"b19:146":165,"b19:147":274,"b19:148":197,"b19:149":140,"b19:150":73,"b20:1":507,"b20:2":310,"b20:3":520,"b20:4":408,"b20:5":340,"b20:6":521,"b20:7":398,"b20:8":549,"b20:9":268,"b20:10":504,"b20:11":497,"b20:12":453,"b20:13":405,"b20:14":546,"b20:15":524,"b20:16":527,"b20:17":471,"b20:18":386,"b20:19":470,"b20:20":484,"b20:21":491,"b20:22":489,"b20:23":586,"b20:24":551,"b20:25":498,"b20:26":473,"b20:27":461,"b20:28":496,"b20:29":446,"b20:30":602,"b20:31":480,"b21:1":383,"b21:2":728,"b21:3":548,"b21:4":420,"b21:5":526,"b21:6":309,"b21:7":613,"b21:8":506,"b21:9":542,"b21:10":408,"b21:11":284,"b21:12":373,"b22:1":309,"b22:2":335,"b22:3":277,"b22:4":357,"b22:5":397,"b22:6":278,"b22:7":272,"b22:8":360,"b23:1":763,"b23:2":534,"b23:3":540,"b23:4":197,"b23:5":850,"b23:6":379,"b23:7":689,"b23:8":618,"b23:9":539,"b23:10":894,"b23:11":507,"b23:12":128,"b23:13":543,"b23:14":823,"b23:15":233,"b23:16":399,"b23:17":417,"b23:18":261,"b23:19":711,"b23:20":185,"b23:21":400,"b23:22":685,"b23:23":465,"b23:24":560,"b23:25":349,"b23:26":514,"b23:27":392,"b23:28":810,"b23:29":706,"b23:30":1010,"b23:31":300,"b23:32":434,"b23:33":601,"b23:34":505,"b23:35":263,"b23:36":662,"b23:37":1085,"b23:38":584,"b23:39":263,"b23:40":777,"b23:41":777,"b23:42":692,"b23:43":703,"b23:44":891,"b23:45":768,"b23:46":346,"b23:47":461,"b23:48":629,"b23:49":847,"b23:50":364,"b23:51":730,"b23:52":407,"b23:53":400,"b23:54":465,"b23:55":370,"b23:56":370,"b23:57":581,"b23:58":520,"b23:59":643,"b23:60":663,"b23:61":358,"b23:62":363,"b23:63":552,"b23:64":287,"b23:65":751,"b23:66":803,"b24:1":507,"b24:2":990,"b24:3":789,"b24:4":840,"b24:5":856,"b24:6":822,"b24:7":955,"b24:8":652,"b24:9":743,"b24:10":644,"b24:11":728,"b24:12":522,"b24:13":743,"b24:14":671,"b24:15":687,"b24:16":672,"b24:17":808,"b24:18":658,"b24:19":517,"b24:20":576,"b24:21":468,"b24:22":837,"b24:23":1128,"b24:24":346,"b24:25":1112,"b24:26":776,"b24:27":740,"b24:28":516,"b24:29":971,"b24:30":683,"b24:31":1238,"b24:32":1370,"b24:33":814,"b24:34":804,"b24:35":654,"b24:36":1092,"b24:37":608,"b24:38":967,"b24:39":541,"b24:40":684,"b24:41":647,"b24:42":751,"b24:43":421,"b24:44":1196,"b24:45":146,"b24:46":806,"b24:47":198,"b24:48":1129,"b24:49":1154,"b24:50":1407,"b24:51":1796,"b24:52":1017,"b25:1":787,"b25:2":868,"b25:3":921,"b25:4":585,"b25:5":302,"b26:1":805,"b26:2":276,"b26:3":796,"b26:4":491,"b26:5":602,"b26:6":430,"b26:7":749,"b26:8":633,"b26:9":392,"b26:10":625,"b26:11":689,"b26:12":769,"b26:13":709,"b26:14":735,"b26:15":207,"b26:16":1785,"b26:17":746,"b26:18":831,"b26:19":341,"b26:20":1534,"b26:21":889,"b26:22":824,"b26:23":1287,"b26:24":739,"b26:25":496,"b26:26":670,"b26:27":837,"b26:28":739,"b26:29":651,"b26:30":716,"b26:31":587,"b26:32":1002,"b26:33":1047,"b26:34":919,"b26:35":396,"b26:36":1145,"b26:37":884,"b26:38":742,"b26:39":879,"b26:40":1444,"b26:41":766,"b26:42":558,"b26:43":843,"b26:44":988,"b26:45":808,"b26:46":810,"b26:47":766,"b26:48":941,"b27:1":592,"b27:2":1496,"b27:3":1009,"b27:4":1242,"b27:5":984,"b27:6":937,"b27:7":908,"b27:8":843,"b27:9":975,"b27:10":662,"b27:11":1546,"b27:12":394,"b28:1":347,"b28:2":627,"b28:3":145,"b28:4":457,"b28:5":363,"b28:6":244,"b28:7":390,"b28:8":329,"b28:9":467,"b28:10":398,"b28:11":274,"b28:12":331,"b28:13":353,"b28:14":264,"b29:1":435,"b29:2":920,"b29:3":543,"b30:1":424,"b30:2":417,"b30:3":381,"b30:4":435,"b30:5":618,"b30:6":388,"b30:7":445,"b30:8":387,"b30:9":504,"b31:1":598,"b32:1":508,"b32:2":207,"b32:3":266,"b32:4":314,"b33:1":420,"b33:2":370,"b33:3":332,"b33:4":479,"b33:5":384,"b33:6":406,"b33:7":547,"b34:1":377,"b34:2":342,"b34:3":502,"b35:1":429,"b35:2":548,"b35:3":484,"b36:1":530,"b36:2":464,"b36:3":586,"b37:1":735,"b37:2":1127,"b38:1":591,"b38:2":320,"b38:3":294,"b38:4":344,"b38:5":309,"b38:6":396,"b38:7":363,"b38:8":704,"b38:9":514,"b38:10":390,"b38:11":490,"b38:12":435,"b38:13":330,"b38:14":758,"b39:1":476,"b39:2":533,"b39:3":551,"b39:4":169,"b40:1":449,"b40:2":602,"b40:3":368,"b40:4":532,"b40:5":1028,"b40:6":802,"b40:7":634,"b40:8":764,"b40:9":783,"b40:10":889,"b40:11":658,"b40:12":1130,"b40:13":1349,"b40:14":713,"b40:15":758,"b40:16":664,"b40:17":609,"b40:18":849,"b40:19":685,"b40:20":746,"b40:21":1083,"b40:22":806,"b40:23":857,"b40:24":1026,"b40:25":1004,"b40:26":1561,"b40:27":1311,"b40:28":431,"b41:1":890,"b41:2":663,"b41:3":680,"b41:4":911,"b41:5":924,"b41:6":1316,"b41:7":776,"b41:8":832,"b41:9":1136,"b41:10":1178,"b41:11":759,"b41:12":1062,"b41:13":804,"b41:14":1537,"b41:15":887,"b41:16":435,"b42:1":1516,"b42:2":1054,"b42:3":856,"b42:4":1005,"b42:5":915,"b42:6":1167,"b42:7":1195,"b42:8":1417,"b42:9":1448,"b42:10":962,"b42:11":1295,"b42:12":1341,"b42:13":865,"b42:14":795,"b42:15":717,"b42:16":745,"b42:17":795,"b42:18":845,"b42:19":1011,"b42:20":943,"b42:21":784,"b42:22":1377,"b42:23":1098,"b42:24":1035,"b43:1":1003,"b43:2":505,"b43:3":772,"b43:4":1108,"b43:5":975,"b43:6":1455,"b43:7":1006,"b43:8":1302,"b43:9":853,"b43:10":803,"b43:11":1122,"b43:12":1057,"b43:13":826,"b43:14":730,"b43:15":596,"b43:16":794,"b43:17":618,"b43:18":899,"b43:19":974,"b43:20":733,"b43:21":684,"b44:1":656,"b44:2":1021,"b44:3":631,"b44:4":844,"b44:5":1009,"b44:6":340,"b44:7":1379,"b44:8":863,"b44:9":1036,"b44:10":1101,"b44:11":682,"b44:12":650,"b44:13":1205,"b44:14":596,"b44:15":914,"b44:16":949,"b44:17":848,"b44:18":671,"b44:19":978,"b44:20":876,"b44:21":1071,"b44:22":767,"b44:23":890,"b44:24":627,"b44:25":715,"b44:26":778,"b44:27":1025,"b44:28":790,"b45:1":688,"b45:2":598,"b45:3":563,"b45:4":539,"b45:5":521,"b45:6":505,"b45:7":622,"b45:8":885,"b45:9":705,"b45:10":453,"b45:11":788,"b45:12":385,"b45:13":368,"b45:14":514,"b45:15":706,"b45:16":500,"b46:1":613,"b46:2":363,"b46:3":431,"b46:4":486,"b46:5":326,"b46:6":449,"b46:7":932,"b46:8":302,"b46:9":634,"b46:10":650,"b46:11":701,"b46:12":596,"b46:13":320,"b46:14":853,"b46:15":1168,"b46:16":450,"b47:1":593,"b47:2":378,"b47:3":396,"b47:4":400,"b47:5":470,"b47:6":365,"b47:7":454,"b47:8":544,"b47:9":352,"b47:10":421,"b47:11":718,"b47:12":596,"b47:13":310,"b48:1":467,"b48:2":559,"b48:3":651,"b48:4":606,"b48:5":423,"b48:6":349,"b49:1":484,"b49:2":441,"b49:3":405,"b49:4":595,"b49:5":546,"b49:6":455,"b50:1":621,"b50:2":604,"b50:3":457,"b50:4":468,"b51:1":664,"b51:2":522,"b51:3":448,"b51:4":354,"b52:1":244,"b52:2":479,"b52:3":298,"b52:4":386,"b52:5":413,"b53:1":277,"b53:2":382,"b53:3":346,"b54:1":440,"b54:2":250,"b54:3":295,"b54:4":293,"b54:5":465,"b54:6":464,"b55:1":426,"b55:2":495,"b55:3":303,"b55:4":412,"b56:1":348,"b56:2":272,"b56:3":294,"b57:1":433,"b58:1":322,"b58:2":449,"b58:3":377,"b58:4":401,"b58:5":307,"b58:6":422,"b58:7":612,"b58:8":378,"b58:9":666,"b58:10":769,"b58:11":955,"b58:12":688,"b58:13":474,"b59:1":528,"b59:2":572,"b59:3":371,"b59:4":362,"b59:5":453,"b60:1":573,"b60:2":544,"b60:3":515,"b60:4":443,"b60:5":283,"b61:1":489,"b61:2":580,"b61:3":455,"b62:1":249,"b62:2":706,"b62:3":547,"b62:4":488,"b62:5":528,"b63:1":307,"b64:1":291,"b65:1":599,"b66:1":588,"b66:2":773,"b66:3":623,"b66:4":341,"b66:5":424,"b66:6":508,"b66:7":498,"b66:8":384,"b66:9":574,"b66:10":346,"b66:11":580,"b66:12":507,"b66:13":524,"b66:14":633,"b66:15":236,"b66:16":572,"b66:17":536,"b66:18":737,"b66:19":632,"b66:20":468,"b66:21":702,"b66:22":541,"judith:1":278,"judith:2":397,"judith:3":281,"judith:4":375,"judith:5":800,"judith:6":568,"judith:7":657,"judith:8":789,"judith:9":443,"judith:10":486,"judith:11":504,"judith:12":443,"judith:13":754,"judith:14":415,"judith:15":315,"judith:16":808,"wijsheid:1":377,"wijsheid:2":568,"wijsheid:3":399,"wijsheid:4":440,"wijsheid:5":536,"wijsheid:6":514,"wijsheid:7":645,"wijsheid:8":509,"wijsheid:9":406,"wijsheid:10":502,"wijsheid:11":543,"wijsheid:12":663,"wijsheid:13":524,"wijsheid:14":787,"wijsheid:15":548,"wijsheid:16":733,"wijsheid:17":521,"wijsheid:18":698,"wijsheid:19":1045,"tobia:1":535,"tobia:2":501,"tobia:3":566,"tobia:4":421,"tobia:5":616,"tobia:6":549,"tobia:7":447,"tobia:8":528,"tobia:9":302,"tobia:10":360,"tobia:11":497,"tobia:12":494,"tobia:13":445,"tobia:14":699,"sirach:1":604,"sirach:2":334,"sirach:3":518,"sirach:4":557,"sirach:5":304,"sirach:6":628,"sirach:7":619,"sirach:8":351,"sirach:9":377,"sirach:10":537,"sirach:11":636,"sirach:12":409,"sirach:13":566,"sirach:14":468,"sirach:15":342,"sirach:16":492,"sirach:17":442,"sirach:18":561,"sirach:19":479,"sirach:20":576,"sirach:21":516,"sirach:22":584,"sirach:23":627,"sirach:24":612,"sirach:25":496,"sirach:26":424,"sirach:27":570,"sirach:28":523,"sirach:29":597,"sirach:30":475,"sirach:31":600,"sirach:32":455,"sirach:33":657,"sirach:34":472,"sirach:35":381,"sirach:36":465,"sirach:37":623,"sirach:38":818,"sirach:39":731,"sirach:40":558,"sirach:41":497,"sirach:42":585,"sirach:43":629,"sirach:44":427,"sirach:45":697,"sirach:46":478,"sirach:47":576,"sirach:48":504,"sirach:49":354,"sirach:50":597,"sirach:51":1619,"baruch:1":622,"baruch:2":961,"baruch:3":717,"baruch:4":781,"baruch:5":193,"baruch:6":1785,"1-makkabeeen:1":1238,"1-makkabeeen:2":1378,"1-makkabeeen:3":1298,"1-makkabeeen:4":1348,"1-makkabeeen:5":1525,"1-makkabeeen:6":1519,"1-makkabeeen:7":1213,"1-makkabeeen:8":773,"1-makkabeeen:9":1750,"1-makkabeeen:10":2036,"1-makkabeeen:11":1888,"1-makkabeeen:12":1319,"1-makkabeeen:13":1328,"1-makkabeeen:14":1303,"1-makkabeeen:15":1019,"1-makkabeeen:16":1101,"2-makkabeeen:1":893,"2-makkabeeen:2":883,"2-makkabeeen:3":1110,"2-makkabeeen:4":1351,"2-makkabeeen:5":857,"2-makkabeeen:6":907,"2-makkabeeen:7":1213,"2-makkabeeen:8":1074,"2-makkabeeen:9":850,"2-makkabeeen:10":1029,"2-makkabeeen:11":933,"2-makkabeeen:12":1319,"2-makkabeeen:13":762,"2-makkabeeen:14":1248,"2-makkabeeen:15":1332,"ester-toevoegsels:1":264,"ester-toevoegsels:2":220,"ester-toevoegsels:3":476,"ester-toevoegsels:4":292,"ester-toevoegsels:5":552,"ester-toevoegsels:6":253,"ester-toevoegsels:7":207,"ester-toevoegsels:8":52,"susanna:1":1472,"bel-en-draak:1":1135,"azarja:1":1205,"manasse:1":318};
 const TOTAL_CHAPTERS = 1338;
 const $ = id => document.getElementById(id);
 let currentUser = null;
@@ -123,6 +161,8 @@ const allSections = [
   { key:'apocrypha', container:'apocBooks' },
   { key:'new', container:'newBooks' }
 ];
+let showApocrypha = false;
+try { showApocrypha = localStorage.getItem('statenvertaling-show-apocrypha') === 'on'; } catch (_) {}
 
 // Donkere modus onthouden op dit apparaat.
 function setDarkMode(enabled) {
@@ -168,13 +208,13 @@ function setLoggedInUI(user) {
   $('confirmPassword').hidden = !!currentUser || !signupMode;
   if (currentUser) {
     const username = currentUser.user_metadata?.username || (currentUser.email || '').split('@')[0];
-    $('progressSummary').textContent = 'Ingelogd als ' + username;
+    $('accountStatus').textContent = 'Ingelogd als ' + username;
     $('password').value = '';
     $('confirmPassword').value = '';
     $('username').value = username;
     $('username').readOnly = true;
   } else {
-    $('progressSummary').textContent = 'Niet ingelogd';
+    $('accountStatus').textContent = 'Niet ingelogd';
     $('username').readOnly = false;
     $('username').value = '';
     $('password').value = '';
@@ -182,18 +222,50 @@ function setLoggedInUI(user) {
   }
   updateReadCount();
 }
+function getIncludedBooks() {
+  return [...BOOKS.old, ...(showApocrypha ? BOOKS.apocrypha : []), ...BOOKS.new];
+}
+function getWordCount(bookId, chapterNumber) {
+  return Number(WORD_COUNTS[`${bookId}:${chapterNumber}`] || 0);
+}
 function updateReadCount() {
-  $('progressSummary').textContent = currentUser
-    ? `${readSet.size} van ${TOTAL_CHAPTERS} gelezen`
-    : 'Niet ingelogd';
+  const books = getIncludedBooks();
+  let totalWords = 0;
+  let readWords = 0;
+  for (const book of books) {
+    for (let i = 1; i <= book.chapters.length; i++) {
+      const words = getWordCount(book.id, i);
+      totalWords += words;
+      if (readSet.has(progressKey(book.id, i))) readWords += words;
+    }
+  }
+  const percent = totalWords ? (readWords / totalWords * 100) : 0;
+  const rounded = Math.round(percent * 10) / 10;
+  $('progressPercent').textContent = `${rounded.toLocaleString('nl-NL')}%`;
+  $('progressWords').textContent = currentUser
+    ? `${readWords.toLocaleString('nl-NL')} van ${totalWords.toLocaleString('nl-NL')} woorden gelezen`
+    : 'Log in om je persoonlijke voortgang te bekijken.';
+  $('progressFill').style.width = `${Math.max(0, Math.min(100, percent))}%`;
+  $('progressTrack').setAttribute('aria-valuenow', String(rounded));
 }
 function makeCard(book, isApoc=false) {
   const card = document.createElement('article');
   card.className = 'book-card';
   card.dataset.book = book.name.toLocaleLowerCase('nl');
+  const titleArea = document.createElement('div');
+  titleArea.className = 'book-title-area';
   const heading = document.createElement('h3');
   heading.textContent = book.name;
-  card.appendChild(heading);
+  const bookButton = document.createElement('button');
+  bookButton.type = 'button';
+  bookButton.className = 'book-toggle';
+  bookButton.dataset.bookId = book.id;
+  bookButton.textContent = '';
+  bookButton.setAttribute('aria-label', `Markeer alle hoofdstukken van ${book.name} als gelezen`);
+  bookButton.title = `Markeer alle hoofdstukken van ${book.name} als gelezen`;
+  bookButton.addEventListener('click', () => toggleBook(book, bookButton));
+  titleArea.append(heading, bookButton);
+  card.appendChild(titleArea);
   const grid = document.createElement('div');
   grid.className = 'chapter-grid';
   const chapters = isApoc ? book.chapters : book.chapters.map(label => ({label}));
@@ -204,9 +276,10 @@ function makeCard(book, isApoc=false) {
     btn.type = 'button';
     btn.className = 'chapter-btn';
     btn.textContent = label;
-    btn.title = isApoc && entry.title ? `${book.name} — ${entry.title}` : `${book.name} ${label}`;
+    const wordCount = getWordCount(book.id, chapterNumber);
+    btn.title = `${book.name} ${label} · ${wordCount.toLocaleString('nl-NL')} woorden${isApoc && entry.title ? ' · ' + entry.title : ''}`;
     btn.setAttribute('aria-pressed', 'false');
-    btn.setAttribute('aria-label', `${book.name}, ${label}: niet gelezen`);
+    btn.setAttribute('aria-label', `${book.name}, ${label}: niet gelezen, ${wordCount} woorden`);
     btn.dataset.bookId = book.id;
     btn.dataset.chapterNumber = String(chapterNumber);
     btn.dataset.label = label;
@@ -223,7 +296,16 @@ function renderCatalog() {
     for (const book of BOOKS[section.key]) frag.appendChild(makeCard(book, section.key === 'apocrypha'));
     root.appendChild(frag);
   }
+  $('showApocrypha').checked = showApocrypha;
+  $('apocBooks').parentElement.hidden = !showApocrypha;
+  updateReadCount();
 }
+$('showApocrypha').addEventListener('change', () => {
+  showApocrypha = $('showApocrypha').checked;
+  $('apocBooks').parentElement.hidden = !showApocrypha;
+  try { localStorage.setItem('statenvertaling-show-apocrypha', showApocrypha ? 'on' : 'off'); } catch (_) {}
+  updateReadCount();
+});
 function applyReadState() {
   document.querySelectorAll('.chapter-btn').forEach(btn => {
     const key = `${btn.dataset.bookId}:${btn.dataset.chapterNumber}`;
@@ -232,7 +314,24 @@ function applyReadState() {
     btn.setAttribute('aria-pressed', String(isRead));
     btn.setAttribute('aria-label', `${btn.title}: ${isRead ? 'gelezen' : 'niet gelezen'}`);
   });
+  document.querySelectorAll('.book-toggle').forEach(btn => {
+    const book = findBook(btn.dataset.bookId);
+    if (!book) return;
+    const allRead = book.chapters.every((_, index) => readSet.has(progressKey(book.id, index + 1)));
+    btn.classList.toggle('complete', allRead);
+    btn.textContent = allRead ? '✓' : '';
+    btn.setAttribute('aria-label', allRead
+      ? `Maak alle hoofdstukken van ${book.name} ongelezen`
+      : `Markeer alle hoofdstukken van ${book.name} als gelezen`);
+    btn.title = allRead
+      ? `Maak alle hoofdstukken van ${book.name} ongelezen`
+      : `Markeer alle hoofdstukken van ${book.name} als gelezen`;
+    btn.setAttribute('aria-pressed', String(allRead));
+  });
   updateReadCount();
+}
+function findBook(bookId) {
+  return [...BOOKS.old, ...BOOKS.apocrypha, ...BOOKS.new].find(book => book.id === bookId) || null;
 }
 function progressKey(bookId, chapterNumber) { return `${bookId}:${chapterNumber}`; }
 async function loadProgress() {
@@ -277,6 +376,66 @@ async function toggleChapter(bookId, chapterNumber, button) {
   applyReadState();
   setMessage(wasRead ? 'Hoofdstuk weer als ongelezen gemarkeerd.' : 'Hoofdstuk als gelezen opgeslagen.');
 }
+async function toggleBook(book, button) {
+  if (!currentUser) {
+    setMessage('Log in of maak een account aan om een heel Bijbelboek af te vinken.');
+    $('authFields').scrollIntoView({behavior:'smooth',block:'center'});
+    $('username').focus();
+    return;
+  }
+  if (pending.has('book:' + book.id)) return;
+  const keys = book.chapters.map((_, i) => progressKey(book.id, i + 1));
+  const allRead = keys.every(key => readSet.has(key));
+  pending.add('book:' + book.id);
+  button.disabled = true;
+  setMessage(allRead ? `Voortgang van ${book.name} wordt gewist…` : `${book.name} wordt als gelezen gemarkeerd…`);
+  let result;
+  if (allRead) {
+    result = await supabaseClient.from('reading_progress').delete()
+      .eq('user_id', currentUser.id).eq('book_id', book.id);
+  } else {
+    const { data: existing, error: selectError } = await supabaseClient.from('reading_progress')
+      .select('chapter_number').eq('user_id', currentUser.id).eq('book_id', book.id);
+    if (selectError) result = {error:selectError};
+    else {
+      const existingNumbers = new Set((existing || []).map(row => Number(row.chapter_number)));
+      const rows = book.chapters.map((_, i) => i + 1)
+        .filter(chapterNumber => !existingNumbers.has(chapterNumber))
+        .map(chapter_number => ({user_id:currentUser.id, book_id:book.id, chapter_number}));
+      result = rows.length
+        ? await supabaseClient.from('reading_progress').insert(rows)
+        : {error:null};
+    }
+  }
+  pending.delete('book:' + book.id);
+  button.disabled = false;
+  if (result.error) {
+    setMessage('Het bijwerken van het boek is niet gelukt: ' + result.error.message, true);
+    return;
+  }
+  keys.forEach(key => allRead ? readSet.delete(key) : readSet.add(key));
+  applyReadState();
+  setMessage(allRead ? `${book.name} is weer ongelezen gemaakt.` : `Alle hoofdstukken van ${book.name} zijn als gelezen opgeslagen.`);
+}
+async function resetAllProgress() {
+  if (!currentUser) return;
+  const confirmed = window.confirm('Weet je zeker dat je alle opgeslagen leesvoortgang van dit account wilt wissen? Dit kan niet ongedaan worden gemaakt.');
+  if (!confirmed) return;
+  const button = $('resetProgress');
+  button.disabled = true;
+  setMessage('Alle leesvoortgang wordt gewist…');
+  const { error } = await supabaseClient.from('reading_progress').delete().eq('user_id', currentUser.id);
+  button.disabled = false;
+  if (error) {
+    setMessage('De leesvoortgang kon niet worden gereset: ' + error.message, true);
+    return;
+  }
+  readSet.clear();
+  applyReadState();
+  setMessage('Alle leesvoortgang van dit account is gereset.');
+}
+$('resetProgress').addEventListener('click', resetAllProgress);
+
 function setSignupMode(enabled) {
   signupMode = enabled;
   $('confirmPassword').hidden = !enabled;
@@ -341,13 +500,14 @@ $('search').addEventListener('input', () => {
   const query = $('search').value.trim().toLocaleLowerCase('nl');
   let anyVisible = false;
   document.querySelectorAll('.book-card').forEach(card => {
+    const inHiddenApocrypha = !showApocrypha && !!card.closest('.apoc-section');
     const bookMatch = card.dataset.book.includes(query);
     let visibleButtons = 0;
     card.querySelectorAll('.chapter-btn').forEach(btn => {
       const match = !query || bookMatch || btn.textContent.toLocaleLowerCase('nl').includes(query) || btn.title.toLocaleLowerCase('nl').includes(query);
       btn.hidden = !match; if (match) visibleButtons++;
     });
-    const show = !query || bookMatch || visibleButtons > 0;
+    const show = !inHiddenApocrypha && (!query || bookMatch || visibleButtons > 0);
     card.classList.toggle('hidden-by-search', !show);
     if (show) anyVisible = true;
   });
@@ -356,18 +516,27 @@ $('search').addEventListener('input', () => {
 
 renderCatalog();
 // Bestaande sessie herstellen en daarna automatisch synchroniseren.
-supabaseClient.auth.onAuthStateChange((_event, session) => {
+let activeLoadUserId = null;
+supabaseClient.auth.onAuthStateChange((event, session) => {
   setTimeout(async () => {
-    setLoggedInUI(session?.user || null);
-    if (session?.user) await loadProgress();
-    else { readSet.clear(); applyReadState(); }
+    const user = session?.user || null;
+    const previousId = currentUser?.id || null;
+    setLoggedInUI(user);
+    if (user) {
+      if (event !== 'TOKEN_REFRESHED' && (previousId !== user.id || event === 'INITIAL_SESSION')) await loadProgress();
+    } else if (previousId) {
+      syncCounter++;
+      readSet.clear();
+      applyReadState();
+    }
   }, 0);
 });
 (async () => {
   const { data, error } = await supabaseClient.auth.getSession();
   if (error) { setMessage('Inloggen kon niet worden gecontroleerd: ' + error.message, true); return; }
-  setLoggedInUI(data.session?.user || null);
-  if (data.session?.user) await loadProgress();
+  const user = data.session?.user || null;
+  setLoggedInUI(user);
+  if (user) await loadProgress();
 })();
 </script>
 </body>
