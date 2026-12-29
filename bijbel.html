@@ -76,6 +76,21 @@ body.dark-mode .chapter-btn.read{background:#638d5a!important;border-color:#8eb1
 .progress-panel-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;color:var(--muted);font:11px Arial,sans-serif}
 .progress-panel-bottom strong{color:var(--accent-dark);font-size:13px}
 .apoc-section[hidden]{display:none!important}
+
+/* Ruimtelijke voortgang: de positie van groene delen volgt de volgorde en woordomvang van hoofdstukken. */
+.spatial-track{display:flex;flex-flow:row nowrap;align-items:stretch;gap:0;overflow:hidden;background:var(--soft);border:1px solid var(--line);border-radius:999px;isolation:isolate}
+.spatial-track .map-segment{display:block;flex:0 0 0%;min-width:0;height:100%;background:#c9c9c0;transition:background-color .18s ease}
+.spatial-track .map-segment.read{background:#557d4e}
+body.dark-mode .spatial-track .map-segment{background:#465047}
+body.dark-mode .spatial-track .map-segment.read{background:#83a979}
+.progress-track.spatial-track{height:13px;width:100%}
+.testament-heading{gap:9px}
+.testament-heading .rule{min-width:12px}
+.testament-progress{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:0 0 clamp(145px,24vw,260px);min-width:110px}
+.mini-track{height:9px;flex:1 1 auto;min-width:35px}
+.testament-progress strong{flex:0 0 40px;text-align:right;font:600 11px Arial,sans-serif;color:var(--accent-dark);white-space:nowrap}
+@media(max-width:650px){.testament-heading{gap:6px}.testament-heading h2{font-size:20px}.testament-progress{flex-basis:clamp(112px,39vw,165px);min-width:100px;gap:5px}.testament-progress strong{flex-basis:34px;font-size:10px}.mini-track{height:8px}}
+
 .book-card{position:relative}
 .book-title-area{grid-column:1;grid-row:1;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:5px;min-width:0}
 .book-title-area h3{margin:0;min-width:0;flex:1;font-size:13px;font-weight:normal;line-height:1.16;overflow-wrap:anywhere}
@@ -84,6 +99,21 @@ body.dark-mode .chapter-btn.read{background:#638d5a!important;border-color:#8eb1
 .book-toggle.complete{background:var(--accent);border-color:var(--accent);color:white}
 .chapter-btn.read{background:#638d5a!important;border-color:#8eb184!important;color:#fff!important}
 @media(max-width:650px){.progress-panel{padding:8px}.progress-panel-top{align-items:flex-start;flex-direction:column;gap:6px}.progress-panel-bottom{font-size:10px}.book-title-area h3{font-size:11px}.book-toggle{flex-basis:15px;width:15px;height:15px;min-width:15px;font-size:10px}.book-card{grid-template-columns:clamp(82px,30vw,112px) minmax(0,1fr)}}
+
+
+/* Testamentstatusbalken vullen alle beschikbare ruimte naast de titel. */
+.testament-heading .rule{display:none}
+.testament-heading h2{flex:0 0 auto;white-space:nowrap}
+.testament-heading .testament-progress{flex:1 1 0%;width:auto;min-width:0;justify-content:stretch;gap:7px}
+.testament-heading .mini-track{flex:1 1 auto;width:auto;min-width:0}
+.testament-heading .testament-progress strong{flex:0 0 42px}
+@media(max-width:650px){
+  .testament-heading{gap:6px}
+  .testament-heading h2{font-size:20px;white-space:nowrap}
+  .testament-heading .testament-progress{flex:1 1 0%;width:auto;min-width:0;gap:5px}
+  .testament-heading .mini-track{flex:1 1 auto;min-width:0;height:8px}
+  .testament-heading .testament-progress strong{flex:0 0 34px;font-size:10px}
+}
 
 </style>
 </head>
@@ -120,9 +150,7 @@ body.dark-mode .chapter-btn.read{background:#638d5a!important;border-color:#8eb1
     <div class="progress-panel-title">Leesvoortgang</div>
     <label class="apoc-toggle" for="showApocrypha"><input id="showApocrypha" type="checkbox"> Apocriefe boeken tonen en meetellen</label>
   </div>
-  <div class="progress-track" role="progressbar" aria-label="Voortgang op basis van gelezen woorden" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
-    <div class="progress-fill" id="progressFill"></div>
-  </div>
+  <div class="progress-track spatial-track" role="progressbar" aria-label="Leeslocaties in de Bijbel; groen is gelezen en grijs is ongelezen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"></div>
   <div class="progress-panel-bottom">
     <strong id="progressPercent">0%</strong>
     <span id="progressWords">Log in om je persoonlijke voortgang te bekijken.</span>
@@ -130,13 +158,13 @@ body.dark-mode .chapter-btn.read{background:#638d5a!important;border-color:#8eb1
 </section>
 <div class="layout">
 <section class="catalog" aria-label="Overzicht van alle Bijbelhoofdstukken">
-  <div class="testament-heading"><h2>Oude Testament</h2><div class="rule"></div></div>
+  <div class="testament-heading" data-progress-section="old"><h2>Oude Testament</h2><div class="rule"></div><div class="testament-progress"><div class="mini-track spatial-track" id="oldProgressTrack" role="img" aria-label="Leeslocaties Oude Testament"></div><strong id="oldProgressPercent">0%</strong></div></div>
   <div class="book-grid" id="oldBooks"></div>
   <section class="apoc-section">
-    <div class="testament-heading"><h2>Apocriefe boeken</h2><div class="rule"></div></div>
+    <div class="testament-heading" data-progress-section="apocrypha"><h2>Apocriefe boeken</h2><div class="rule"></div><div class="testament-progress"><div class="mini-track spatial-track" id="apocProgressTrack" role="img" aria-label="Leeslocaties apocriefe boeken"></div><strong id="apocProgressPercent">0%</strong></div></div>
     <div class="book-grid" id="apocBooks"></div>
   </section>
-  <div class="testament-heading"><h2>Nieuwe Testament</h2><div class="rule"></div></div>
+  <div class="testament-heading" data-progress-section="new"><h2>Nieuwe Testament</h2><div class="rule"></div><div class="testament-progress"><div class="mini-track spatial-track" id="newProgressTrack" role="img" aria-label="Leeslocaties Nieuwe Testament"></div><strong id="newProgressPercent">0%</strong></div></div>
   <div class="book-grid" id="newBooks"></div>
   <div class="no-results" id="noResults">Geen overeenkomende boeken of hoofdstukken gevonden.</div>
 </section>
@@ -228,8 +256,7 @@ function getIncludedBooks() {
 function getWordCount(bookId, chapterNumber) {
   return Number(WORD_COUNTS[`${bookId}:${chapterNumber}`] || 0);
 }
-function updateReadCount() {
-  const books = getIncludedBooks();
+function percentForBooks(books) {
   let totalWords = 0;
   let readWords = 0;
   for (const book of books) {
@@ -239,15 +266,54 @@ function updateReadCount() {
       if (readSet.has(progressKey(book.id, i))) readWords += words;
     }
   }
-  const percent = totalWords ? (readWords / totalWords * 100) : 0;
-  const rounded = Math.round(percent * 10) / 10;
-  $('progressPercent').textContent = `${rounded.toLocaleString('nl-NL')}%`;
-  $('progressWords').textContent = currentUser
-    ? `${readWords.toLocaleString('nl-NL')} van ${totalWords.toLocaleString('nl-NL')} woorden gelezen`
-    : 'Log in om je persoonlijke voortgang te bekijken.';
-  $('progressFill').style.width = `${Math.max(0, Math.min(100, percent))}%`;
-  $('progressTrack').setAttribute('aria-valuenow', String(rounded));
+  return { totalWords, readWords, percent: totalWords ? readWords / totalWords * 100 : 0 };
 }
+function renderSpatialTrack(track, books) {
+  if (!track) return;
+  const fragment = document.createDocumentFragment();
+  for (const book of books) {
+    for (let i = 1; i <= book.chapters.length; i++) {
+      const words = getWordCount(book.id, i);
+      const segment = document.createElement('span');
+      const isRead = readSet.has(progressKey(book.id, i));
+      segment.className = 'map-segment' + (isRead ? ' read' : '');
+      // flex-grow bepaalt de plaats en breedte naar verhouding van het aantal woorden.
+      // Zo verschijnt bijvoorbeeld Psalmen op zijn eigen positie in het Oude Testament.
+      segment.style.flexGrow = String(Math.max(1, words));
+      segment.title = `${book.name} ${i}: ${isRead ? 'gelezen' : 'ongelezen'} · ${words.toLocaleString('nl-NL')} woorden`;
+      fragment.appendChild(segment);
+    }
+  }
+  track.replaceChildren(fragment);
+}
+function updateReadCount() {
+  const oldStats = percentForBooks(BOOKS.old);
+  const apocStats = percentForBooks(BOOKS.apocrypha);
+  const newStats = percentForBooks(BOOKS.new);
+  const includedBooks = [...BOOKS.old, ...(showApocrypha ? BOOKS.apocrypha : []), ...BOOKS.new];
+  const overall = percentForBooks(includedBooks);
+
+  // De hoofdstatusbalk toont de gelezen gedeelten op hun werkelijke plaats in de Bijbel.
+  renderSpatialTrack($('progressTrack'), includedBooks);
+  $('progressPercent').textContent = `${(Math.round(overall.percent * 10) / 10).toLocaleString('nl-NL')}%`;
+  $('progressWords').textContent = currentUser
+    ? `${overall.readWords.toLocaleString('nl-NL')} van ${overall.totalWords.toLocaleString('nl-NL')} woorden gelezen`
+    : 'Log in om je persoonlijke voortgang te bekijken.';
+  $('progressTrack').setAttribute('aria-valuenow', String(Math.round(overall.percent * 10) / 10));
+
+  // Afzonderlijke statusbalken per testament, elk met dezelfde ruimtelijke weergave.
+  renderSpatialTrack($('oldProgressTrack'), BOOKS.old);
+  renderSpatialTrack($('apocProgressTrack'), BOOKS.apocrypha);
+  renderSpatialTrack($('newProgressTrack'), BOOKS.new);
+  const percentText = value => `${(Math.round(value * 10) / 10).toLocaleString('nl-NL')}%`;
+  $('oldProgressPercent').textContent = percentText(oldStats.percent);
+  $('apocProgressPercent').textContent = percentText(apocStats.percent);
+  $('newProgressPercent').textContent = percentText(newStats.percent);
+  $('oldProgressTrack').title = `Oude Testament: ${percentText(oldStats.percent)} gelezen`;
+  $('apocProgressTrack').title = `Apocriefe boeken: ${percentText(apocStats.percent)} gelezen`;
+  $('newProgressTrack').title = `Nieuwe Testament: ${percentText(newStats.percent)} gelezen`;
+}
+
 function makeCard(book, isApoc=false) {
   const card = document.createElement('article');
   card.className = 'book-card';
