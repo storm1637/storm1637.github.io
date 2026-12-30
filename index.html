@@ -1,141 +1,176 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>storm1637 - Projects</title>
+<title>storm1637 project page</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 30px;
-            line-height: 1.5;
-        }
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 30px;
+        line-height: 1.5;
+    }
 
-        h1 {
-            margin-bottom: 5px;
-        }
+    h1 {
+        margin-bottom: 5px;
+    }
 
-        hr {
-            border: 0;
-            border-top: 1px solid #ccc;
-        }
+    hr {
+        border: 0;
+        border-top: 1px solid #ccc;
+    }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 25px 0;
-        }
+    table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+        margin: 25px 0;
+    }
 
-        caption {
-            font-size: 1.3em;
-            font-weight: bold;
-            text-align: left;
-            margin-bottom: 10px;
-        }
+    col.name {
+        width: 20%;
+    }
 
-        th, td {
-            border: 1px solid #ccc;
-            padding: 10px;
-            text-align: left;
-            vertical-align: top;
-        }
+    col.description {
+        width: 52%;
+    }
 
-        th {
-            background-color: #eee;
-        }
+    col.html {
+        width: 8%;
+    }
 
-        tr:nth-child(even) {
-            background-color: #f8f8f8;
-        }
+    col.apk {
+        width: 8%;
+    }
 
-        a {
-            color: #1558a6;
-        }
-    </style>
+    col.date {
+        width: 12%;
+    }
+
+    caption {
+        font-size: 1.3em;
+        font-weight: bold;
+        text-align: left;
+        margin-bottom: 10px;
+    }
+
+    th, td {
+        border: 1px solid #ccc;
+        padding: 10px;
+        text-align: left;
+        vertical-align: top;
+        overflow-wrap: break-word;
+    }
+
+    th {
+        background-color: #eee;
+    }
+
+    tr:nth-child(even) {
+        background-color: #f8f8f8;
+    }
+
+    a {
+        color: #1558a6;
+    }
+</style>
 </head>
 
 <body>
 
-    <h1>storm1637 projects page</h1>
-    <hr>
+<h1>storm1637 projects page</h1>
+<br>
+<hr>
+<br>
 
-    <p>
-        Welcome to the projects page of storm1637.
-        Here you can find an incomplete list of websites and applications developed by storm1637.
-    </p>
+<h4>Welcome to the projects page of storm1637, here can be found an incomplete list of websites and apps realised by storm1637.</h4>
 
-    <table lang="nl">
-        <caption>Projecten in het Nederlands</caption>
-        <thead>
-            <tr>
-                <th scope="col">Naam</th>
-                <th scope="col">Beschrijving</th>
-                <th scope="col">HTML</th>
-                <th scope="col">APK</th>
-                <th scope="col">Datum</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Actualiteitsmonitor</td>
-                <td>Een actualiteitsmonitor om de gebeurtenissen in de wereld bij te houden in de vorm van een dashboard. Ontworpen voor gebruik op een computerscherm.</td>
-                <td><a href="https://storm1637.github.io/actualiteitsmonitor.html">HTML</a></td>
-                <td>-</td>
-                <td>2026-12-22</td>
-            </tr>
-            <tr>
-                <td>Bijbelleesvoortgang</td>
-                <td>Een website om de voortgang van het Bijbellezen bij te houden. De website is gekoppeld aan een database op Supabase.com om gebruikersgegevens op te slaan.</td>
-                <td><a href="https://storm1637.github.io/bijbel.html">HTML</a></td>
-                <td>-</td>
-                <td>2026-12-29</td>
-            </tr>
-            <tr>
-                <td>Bijbel</td>
-                <td>Een website om de Bijbel te lezen.</td>
-                <td><a href="https://storm1637.github.io/bijbelsv.html">HTML</a></td>
-                <td>-</td>
-                <td>2026-12-29</td>
-            </tr>
-            <tr>
-                <td>Boek van het Algemeen Gebed</td>
-                <td>Schriftlezingen volgens het Book of Common Prayer (1662) in het Nederlands.</td>
-                <td><a href="https://storm1637.github.io/1662.html">HTML</a></td>
-                <td>-</td>
-                <td>2026-12-24</td>
-            </tr>
-            <tr>
-                <td>Brood voor ellendigen</td>
-                <td>Dagelijkse lezingen uit onder andere de Heidelbergse Catechismus en de Psalmen.</td>
-                <td><a href="https://storm1637.github.io/brood_voor_ellendigen/">HTML</a></td>
-                <td><a href="https://github.com/storm1637/brood_voor_ellendigen/releases/download/v1.0/Brood-voor-ellendigen.apk">APK</a></td>
-                <td>2026-12-24</td>
-            </tr>
-        </tbody>
-    </table>
+<br>
 
-    <table>
-        <caption>Projects in English</caption>
-        <thead>
-            <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Description</th>
-                <th scope="col">HTML</th>
-                <th scope="col">APK</th>
-                <th scope="col">Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Bread for the Miserable</td>
-                <td>Daily readings from the Heidelberg Catechism and the Psalms, among other things.</td>
-                <td><a href="https://storm1637.github.io/bread.html">HTML</a></td>
-                <td>-</td>
-                <td>2026-12-23</td>
-            </tr>
-        </tbody>
-    </table>
+<table>
+    <colgroup>
+        <col class="name">
+        <col class="description">
+        <col class="html">
+        <col class="apk">
+        <col class="date">
+    </colgroup>
+    <caption>Projects in Dutch</caption>
+    <thead>
+        <tr>
+            <th>Naam</th>
+            <th>Beschrijving</th>
+            <th>HTML</th>
+            <th>.apk</th>
+            <th>datum</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Actualiteitsmonitor</td>
+            <td>Een actualiteitsmonitor om de gebeurtenissen in de wereld bij te houden in de vorm van een dashboard overzicht. Ontworpen voor gebruik met een computerscherm.</td>
+            <td><a href="https://storm1637.github.io/actualiteitsmonitor.html">HTML</a></td>
+            <td>-</td>
+            <td>2026-12-22</td>
+        </tr>
+        <tr>
+            <td>Bijbelleesvoortgang</td>
+            <td>Een website dat gebruikt kan worden voor het bijhouden van bijbelleesvoortgang. Deze website is gekoppeld met een database op Supabase.com om de data van de gebruikers op te slaan.</td>
+            <td><a href="https://storm1637.github.io/bijbel.html">HTML</a></td>
+            <td>-</td>
+            <td>2026-12-29</td>
+        </tr>
+        <tr>
+            <td>Bijbel</td>
+            <td>Een website dat gebruikt kan worden om de bijbel te lezen.</td>
+            <td><a href="https://storm1637.github.io/bijbelsv.html">HTML</a></td>
+            <td>-</td>
+            <td>2026-12-29</td>
+        </tr>
+        <tr>
+            <td>Boek van het Algemeen Gebed</td>
+            <td>Schriftlezingen volgens het Book of Common Prayer (1662) in het Nederlands.</td>
+            <td><a href="https://storm1637.github.io/1662.html">HTML</a></td>
+            <td>-</td>
+            <td>2026-12-24</td>
+        </tr>
+        <tr>
+            <td>Brood voor ellendigen</td>
+            <td>Dagelijkse lezingen uit o.a. de Heidelbergse Catechismus en de Psalmen.</td>
+            <td><a href="https://storm1637.github.io/brood_voor_ellendigen/">HTML</a></td>
+            <td><a href="https://github.com/storm1637/brood_voor_ellendigen/releases/download/v1.0/Brood-voor-ellendigen.apk">.apk</a></td>
+            <td>2026-12-24</td>
+        </tr>
+    </tbody>
+</table>
+
+<table>
+    <colgroup>
+        <col class="name">
+        <col class="description">
+        <col class="html">
+        <col class="apk">
+        <col class="date">
+    </colgroup>
+    <caption>Projects in English</caption>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>HTML</th>
+            <th>.apk</th>
+            <th>date</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Bread for the Miserable</td>
+            <td>Daily readings from the Heidelberg Catechism and the Psalms among other things.</td>
+            <td><a href="https://storm1637.github.io/bread.html">HTML</a></td>
+            <td>-</td>
+            <td>2026-12-23</td>
+        </tr>
+    </tbody>
+</table>
 
 </body>
 </html>
