@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "nl.storm1637.brood.voor.ellendigen",
+      "sha256_cert_fingerprints": [
+        "C8:F5:E9:7C:4D:86:BC:30:34:8C:BB:91:83:58:C5:EE:F3:83:31:DF:20:BC:1D:2A:93:BC:21:74:98:8B:44:20"
+      ]
+    }
+  }
+]
